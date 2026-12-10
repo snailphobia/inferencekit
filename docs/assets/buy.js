@@ -5,8 +5,16 @@
   var state = { plan: "solo", method: "tron", order: null, timer: null, poll: null };
 
   var q = new URLSearchParams(location.search);
+
+  var FALLBACK = {
+    solo: { label: "Solo license", note: "1 deployment, 3 engineers" },
+    team: { label: "Team license", note: "3 deployments, 10 engineers" },
+    review: { label: "Stack review, 48 hours", note: "KV/VRAM, latency, keys, recovery, unit cost", service: true },
+    deployment: { label: "Deployment, one host", note: "one model on one host, handover and runbook", service: true }
+  };
+  function plan() { return (IK.plans && IK.plans[state.plan]) || FALLBACK[state.plan] || FALLBACK.solo; }
   var wanted = q.get("plan");
-  if (wanted && (IK.plans[wanted] || {}).label) state.plan = wanted;
+  if (wanted && (FALLBACK[wanted])) state.plan = wanted;
   if (wanted) document.querySelectorAll("[data-plan]").forEach(function (b) { b.classList.toggle("primary", b.dataset.plan === wanted); });
 
   function selectPlan(p) {
@@ -28,7 +36,6 @@
     if (m !== "card") startOrder();
   }
 
-  function plan() { return IK.plans[state.plan] || IK.plans.solo; }
 
   function renderSummary() {
     var p = plan(), price = IK.prices[state.plan];
