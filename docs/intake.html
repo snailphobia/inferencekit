@@ -45,7 +45,7 @@
         <div class="field"><label for="f-engine">Engine and model</label><input id="f-engine" name="engine" placeholder="e.g. vLLM 0.9, Qwen3 32B AWQ" required></div>
         <div class="field"><label for="f-users">Concurrent users, target p95</label><input id="f-users" name="load" placeholder="e.g. 20 users, p95 under 4 s"></div>
       </div>
-      <div class="field"><label for="f-hurts">What hurts</label><textarea id="f-hurts" name="problem" rows="5" placeholder="OOMs at long context, p95 over 30 s, keys in a .env, no restore test, cost unknown…" required></textarea></div>
+      <div class="field"><label for="f-hurts">What hurts</label><textarea id="f-hurts" name="problem" rows="5" style="min-height:140px" placeholder="OOMs at long context, p95 over 30 s, keys in a .env, no restore test, cost unknown…" required></textarea></div>
       <div class="field"><label for="f-links">Links to configs or logs (optional)</label><input id="f-links" name="links" placeholder="gist, pastebin, or say 'will email'"></div>
       <button class="btn primary" type="submit">Send fit check</button>
       <p class="small" style="margin:14px 0 0">Goes to one person, not a CRM. Reply within one working day. If it is a fit, you get the €490 link and the 48-hour clock starts when the material lands.</p>
