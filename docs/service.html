@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private LLM stack review — fixed scope, 48 hours | InferenceKit</title>
+<meta name="description" content="A fixed-scope review of your self-hosted LLM stack: VRAM and KV config, throughput, key security, backups, rollback, cost per million tokens. Prioritised report and a tuned diff in 48 hours. €490.">
+<link rel="canonical" href="https://inferencekit.is-a.dev/service.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23c9f56d'/><path d='M11 9l-4 7 4 7M21 9l4 7-4 7' stroke='%230b1006' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 3 12l5 8M16 4l5 8-5 8"/></svg>InferenceKit</a>
+    <a class="navlink" href="service.html">Review</a>
+    <a class="navlink" href="calculator.html">Calculator</a>
+    <a class="navlink hide-sm" href="docs.html">Docs</a>
+    <a class="navlink" href="index.html#pricing">Kit</a>
+    <span class="spacer"></span>
+    <a class="btn primary sm" href="mailto:cr.zlatea+inferencekit@gmail.com?subject=InferenceKit%20review%20%E2%80%94%20fit%20check&body=Host%20/%20GPU%3A%0AEngine%20and%20model%3A%0AWhat%20hurts%20(latency%2C%20OOM%2C%20cost%2C%20security)%3A%0A">Book a fit check</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="section">
+    <div class="wrap" style="max-width:900px">
+      <span class="eyebrow">Fixed-scope review · €490</span>
+      <h1 style="font-size:clamp(2.1rem,4.5vw,3.4rem)">Your GPU box, reviewed by someone who runs them.</h1>
+      <p class="lead">A 48-hour async review of the stack you already have. No access needed: send configs and logs, get a prioritised report and a tuned diff you can apply. If there is nothing actionable, you get the money back.</p>
+      <div class="btn-row" style="margin-top:26px">
+        <a class="btn primary" href="mailto:cr.zlatea+inferencekit@gmail.com?subject=InferenceKit%20review%20%E2%80%94%20fit%20check&body=Host%20/%20GPU%3A%0AEngine%20and%20model%3A%0AWhat%20hurts%20(latency%2C%20OOM%2C%20cost%2C%20security)%3A%0A">Start a fit check</a>
+        <a class="btn ghost" href="#what">What you get</a>
+      </div>
+      <p class="small" style="margin-top:16px">50% upfront, 50% on delivery. The kit is included free.</p>
+    </div>
+  </section>
+
+  <section class="section" id="what">
+    <div class="wrap">
+      <span class="eyebrow">Scope</span>
+      <h2>Five things, in priority order.</h2>
+      <p class="lead">This is an engineering review, not a sales deck. Every finding has a severity, a concrete change and the expected effect.</p>
+      <div class="grid g2" style="margin-top:28px">
+        <div class="card"><h3>1 · Memory and context</h3><p>Weights, KV cache, concurrency and batch limits checked against your actual VRAM. Where the OOMs come from, and the exact flags/quantisation that stop them without gutting context.</p></div>
+        <div class="card"><h3>2 · Throughput and latency</h3><p>Your benchmark or ours. Prefill/decode balance, queueing, prefix caching, tensor parallelism vs PCIe limits, p95 rather than averages.</p></div>
+        <div class="card"><h3>3 · Access control</h3><p>Key handling, per-tenant budgets and revocation, exposure of the engine port, TLS and headers, admin surface, log leakage.</p></div>
+        <div class="card"><h3>4 · Failure and recovery</h3><p>Backups that actually restore, upgrade rollback, health checks, alert routes, what happens on GPU Xid or disk full. A short incident drill.</p></div>
+        <div class="card"><h3>5 · Unit economics</h3><p>Cost per million tokens, utilisation, break-even against the API you would otherwise use. Sometimes the answer is “don’t self-host this model”.</p></div>
+        <div class="card"><h3>Deliverable</h3><p>Markdown + PDF report, severity-ranked, with a reviewed compose/flag diff and a 30-minute call. One revision round included. <a href="sample-report.html">Read an anonymised sample</a>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid g2">
+      <div>
+        <span class="eyebrow">Process</span>
+        <h2>48 hours, four steps.</h2>
+        <ol class="lead" style="font-size:.97rem;padding-left:20px">
+          <li>Fit check by email: host, GPU, engine, model, what hurts. We say yes or no within one business day.</li>
+          <li>50% upfront. You send sanitised configs, logs and benchmark output. Read-only SSH if you prefer.</li>
+          <li>Report and diff inside 48 hours of receiving the material.</li>
+          <li>30-minute call, one revision round, final 50%.</li>
+        </ol>
+      </div>
+      <div>
+        <span class="eyebrow">Boundaries</span>
+        <h2>What it is not.</h2>
+        <ul class="lead" style="font-size:.97rem;padding-left:20px">
+          <li>Not a deployment. That is a separate fixed-scope job (€1,490) if you want us to apply it.</li>
+          <li>Not a 24/7 NOC. A monthly retainer (€390) covers monitoring, upgrades and a quarterly review.</li>
+          <li>Not model quality work: no fine-tuning, no eval-set design, no prompt engineering.</li>
+          <li>Not a compliance certification. We map controls; your auditor certifies.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap" style="max-width:900px">
+      <h2>Why this person</h2>
+      <p>I build and operate GPU inference stacks: vLLM and SGLang on Proxmox, gateway budgets, DCGM alerting, restic restores, upgrade rollback. InferenceKit is the packaged version of that work. Day job is AI infrastructure in Bucharest; this is the same job with a narrower scope and a fixed price.</p>
+      <p class="small">If your stack is Kubernetes-native, say so in the fit check — the review still applies, the diff will be YAML.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <span class="eyebrow">Ladder</span>
+      <h2>Pick the size that fits.</h2>
+      <div class="prices" style="margin-top:26px">
+        <div class="price hot">
+          <div class="kicker">Review · 48h</div>
+          <div class="amount">€490</div>
+          <div class="small">fixed scope, 50% upfront</div>
+          <ul>
+            <li>Five-area review, severity-ranked</li>
+            <li>Reviewed config diff</li>
+            <li>30-minute call + revision</li>
+            <li>Kit included free</li>
+            <li>Refund if nothing actionable</li>
+          </ul>
+          <a class="btn primary" href="mailto:cr.zlatea+inferencekit@gmail.com?subject=InferenceKit%20review%20%E2%80%94%20fit%20check&body=Host%20/%20GPU%3A%0AEngine%20and%20model%3A%0AWhat%20hurts%20(latency%2C%20OOM%2C%20cost%2C%20security)%3A%0A">Request a fit check</a>
+        </div>
+        <div class="price">
+          <div class="kicker">Deployment</div>
+          <div class="amount">€1,490</div>
+          <div class="small">one host, one model, fixed scope</div>
+          <ul>
+            <li>Install, TLS, gateway, alerts</li>
+            <li>Backups and restore drill</li>
+            <li>Smoke and load test</li>
+            <li>Handover call + 2 weeks support</li>
+            <li>Team license included</li>
+          </ul>
+          <a class="btn ghost" href="mailto:cr.zlatea+inferencekit@gmail.com?subject=InferenceKit%20deployment%20%E2%80%94%20fit%20check&body=Host%20/%20GPU%3A%0AModel%3A%0ADomain%3A%0A">Ask about a slot</a>
+        </div>
+        <div class="price">
+          <div class="kicker">Retainer</div>
+          <div class="amount">€390<small>/mo</small></div>
+          <div class="small">after a review or deployment</div>
+          <ul>
+            <li>Monitoring and alert tuning</li>
+            <li>Monthly patch and upgrade window</li>
+            <li>Quarterly capacity review</li>
+            <li>Priority email, next business day</li>
+            <li>Cancel with 30 days notice</li>
+          </ul>
+          <a class="btn ghost" href="mailto:cr.zlatea+inferencekit@gmail.com?subject=InferenceKit%20retainer">Ask about a retainer</a>
+        </div>
+      </div>
+      <p class="small" style="margin-top:16px">Prices exclude VAT. Card or USDT/BTC. The self-serve kit stays €39 if you only want the files.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div><a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 3 12l5 8M16 4l5 8-5 8"/></svg>InferenceKit</a><p class="small" style="margin-top:8px">Built in Bucharest.</p></div>
+    <div><div class="mono small" style="margin-bottom:8px">Product</div><a href="service.html">Review</a><br><a href="calculator.html">Calculator</a><br><a href="docs.html">Documentation</a><br><a href="buy.html">Kit</a></div>
+    <div><div class="mono small" style="margin-bottom:8px">Legal</div><a href="terms.html">Terms</a><br><a href="privacy.html">Privacy</a><br><a href="refunds.html">Refunds</a></div>
+    <div><div class="mono small" style="margin-bottom:8px">Contact</div><a href="mailto:cr.zlatea+inferencekit@gmail.com">Email</a><br><span class="small">Cezar Zlatea · Bucharest, RO</span></div>
+  </div>
+</footer>
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

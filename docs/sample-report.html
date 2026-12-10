@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample review — InferenceKit</title>
+<meta name="description" content="Anonymised sample of the InferenceKit fixed-scope LLM stack review: findings, severity, impact and the exact fix.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap nav-in"><a class="brand" href="index.html">InferenceKit</a><span class="spacer"></span><a class="btn ghost sm" href="service.html">Back to review</a></div></header>
+<main class="section"><div class="wrap" style="max-width:860px">
+<span class="eyebrow">Sample · anonymised</span>
+<h1 style="font-size:2.2rem">Review: 2 × L40S, vLLM, Qwen3-32B FP8</h1>
+<p class="small">Client name removed. Host: Ubuntu 24.04, driver 570, Docker 27, 2 × L40S 48 GB, 128 GiB RAM. Load: ~40k requests/day, peaks of 14 concurrent. Provided: compose file, engine flags, 24 h of logs, Prometheus snapshot. No SSH.</p>
+
+<div class="notice" style="margin:22px 0">Verdict: usable but fragile. Three critical findings explain the two OOM crashes this week, and the engine is reachable from the internet without TLS. Estimated 3–4 days of work; the critical set is under a day.</div>
+
+<h2>Summary</h2>
+<table>
+<tr><th>#</th><th>Finding</th><th>Severity</th><th>Effort</th></tr>
+<tr><td>1</td><td>KV cache sized for 128k context at 0.98 VRAM; OOM at 12+ concurrent</td><td>Critical</td><td>2 h</td></tr>
+<tr><td>2</td><td>Engine port 8000 published on 0.0.0.0 with a static key in the compose file</td><td>Critical</td><td>3 h</td></tr>
+<tr><td>3</td><td>No backup of the LiteLLM database; keys and budgets are only on the box</td><td>Critical</td><td>4 h</td></tr>
+<tr><td>4</td><td>No rollback pins; `latest` tags pulled on every restart</td><td>High</td><td>2 h</td></tr>
+<tr><td>5</td><td>DCGM installed but not scraped; GPU temperature invisible</td><td>Medium</td><td>1 h</td></tr>
+</table>
+
+<h2>1 · KV cache and context <span class="verdict bad">CRITICAL</span></h2>
+<p><strong>Evidence.</strong> <code>--max-model-len 131072 --gpu-memory-utilization 0.98 --max-num-seqs 64</code> on 2 × 48 GB. At 128k context the KV cache alone is ~84 GiB for 8 concurrent sequences, before weights (32.8 GiB FP8) and activations. The engine starts, then dies around 12 concurrent requests; logs show <code>No available memory for the cache blocks</code> followed by a scheduler stall and an OOM kill.</p>
+<p><strong>Impact.</strong> Two outages this week, each ~6 minutes, each a full model reload. p95 latency during recovery is 40 s+.</p>
+<p><strong>Fix.</strong> <code>--max-model-len 32768 --gpu-memory-utilization 0.90 --max-num-seqs 24</code>, FP8 KV cache (<code>--kv-cache-dtype fp8</code>), and a queue limit at the gateway. That keeps 32k context at 24 concurrent with ~9 GiB headroom. If 128k is a product requirement, split it into a second low-concurrency pool rather than raising the global limit.</p>
+<pre><code>- --max-model-len 131072
+- --gpu-memory-utilization 0.98
+- --max-num-seqs 64
++ --max-model-len 32768
++ --gpu-memory-utilization 0.90
++ --max-num-seqs 24
++ --kv-cache-dtype fp8</code></pre>
+
+<h2>2 · Engine exposed, key in the compose file <span class="verdict bad">CRITICAL</span></h2>
+<p><strong>Evidence.</strong> <code>ports: ["8000:8000"]</code> on the engine, no TLS, and <code>--api-key sk-prod-...</code> committed in <code>compose.yaml</code>. A scan of the host shows 8000 open to the internet. The key is also in a public gist.</p>
+<p><strong>Impact.</strong> Anyone with the host IP can spend the GPU directly, bypassing per-tenant budgets. The key cannot be rotated without a redeploy and a client change.</p>
+<p><strong>Fix.</strong> Bind the engine to the internal network only, put Caddy in front with automatic TLS, move the key to <code>.env</code> with <code>0600</code>, rotate it, and issue gateway virtual keys per client. Compose sketch in the diff.</p>
+
+<h2>3 · No database backup <span class="verdict bad">CRITICAL</span></h2>
+<p><strong>Evidence.</strong> Postgres volume exists; no snapshot, no dump, no off-host copy. The box is a single NVMe with no RAID.</p>
+<p><strong>Impact.</strong> Disk loss means every key, budget and alias is gone; clients must be re-issued and spend history disappears.</p>
+<p><strong>Fix.</strong> Nightly <code>pg_dump</code> piped to restic into an S3-compatible bucket, 7/4/3 retention, encryption key stored off-host, one restore rehearsed. Script and timer in the diff.</p>
+
+<h2>4 · No rollback path <span class="verdict ok">HIGH</span></h2>
+<p><strong>Evidence.</strong> <code>image: vllm/vllm-openai:latest</code>, <code>docker compose pull</code> in a cron job. Two restarts this month silently changed engine minor version.</p>
+<p><strong>Impact.</strong> A bad upstream release becomes an unplanned outage with no known-good digest.</p>
+<p><strong>Fix.</strong> Pin digests, record the running digest set before every pull, smoke test after, restore the previous digests on failure.</p>
+
+<h2>5 · Blind GPUs <span class="verdict ok">MEDIUM</span></h2>
+<p><strong>Evidence.</strong> DCGM exporter container is running but Prometheus has no scrape job and no alert rules. Temperature and memory are only visible via <code>nvidia-smi</code> by hand.</p>
+<p><strong>Impact.</strong> Thermal throttling and memory pressure are discovered by users, not by you.</p>
+<p><strong>Fix.</strong> Add the scrape job, the temperature/memory alerts and the dashboard; route alerts to the existing Slack webhook.</p>
+
+<h2>What was out of scope</h2>
+<p>Model quality, prompt design, the React frontend, and the Postgres major upgrade (noted as a follow-up). Two findings were checked and cleared: the Caddy admin API is already off, and container logs are rotated.</p>
+
+<div class="panel" style="margin-top:30px"><p class="small" style="margin:0">This is a shortened sample. A real report includes the full diff, exact commands, verification steps and a call. <a href="service.html">Scope and price</a>.</p></div>
+</div></main>
+<footer class="footer"><div class="wrap small">© <span data-year>2026</span> Cezar Zlatea · <a href="service.html">Review</a> · <a href="terms.html">Terms</a></div></footer>
+<script src="assets/config.js"></script><script src="assets/app.js"></script>
+</body></html>
