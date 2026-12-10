@@ -220,7 +220,11 @@
   // restore
   try {
     var saved = JSON.parse(localStorage.getItem("ik_order") || "null");
-    if (saved && saved.plan) { state.order = saved; state.plan = saved.plan; state.method = saved.method || state.method; }
+    if (saved && saved.plan) {
+      state.method = saved.method || state.method;
+      if (saved.plan === state.plan) state.order = saved;
+      else state.order = null;
+    }
   } catch (e) {}
 
   selectPlan(state.plan);
