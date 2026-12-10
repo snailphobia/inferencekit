@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation — InferenceKit</title>
+<meta name="description" content="Install, harden and operate the InferenceKit self-hosted LLM stack. Requirements, Proxmox GPU passthrough, monitoring, runbook, upgrades and troubleshooting.">
+<link rel="canonical" href="https://inferencekit.is-a.dev/docs.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23c9f56d'/><path d='M11 9l-4 7 4 7M21 9l4 7-4 7' stroke='%230b1006' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 3 12l5 8M16 4l5 8-5 8"/></svg>InferenceKit</a>
+    <a class="navlink" href="calculator.html">Calculator</a>
+    <a class="navlink" href="docs.html">Docs</a>
+    <a class="navlink" href="index.html#pricing">Pricing</a>
+    <span class="spacer"></span>
+    <a class="btn primary sm" href="buy.html">Get the kit</a>
+  </div>
+</header>
+
+<main id="main" class="section">
+  <div class="wrap" style="max-width:880px">
+    <span class="eyebrow">Documentation</span>
+    <h1 style="font-size:clamp(2rem,4vw,3rem)">Install it once. Run it for years.</h1>
+    <p class="lead">This is the working preview. The download ships the same chapters plus the full runbook, Proxmox guide, troubleshooting index and the license.</p>
+
+    <nav class="panel" style="margin:24px 0 34px">
+      <div class="mono small" style="margin-bottom:8px">Contents</div>
+      <a href="#requirements">1. Requirements</a> · <a href="#install">2. Install</a> · <a href="#proxmox">3. Proxmox GPUs</a> · <a href="#hardening">4. Hardening</a> · <a href="#monitoring">5. Monitoring</a> · <a href="#runbook">6. Runbook</a> · <a href="#upgrades">7. Upgrades</a> · <a href="#backup">8. Backup</a> · <a href="#faq">9. FAQ</a>
+    </nav>
+
+    <h2 id="requirements">1. Requirements</h2>
+    <p>Ubuntu 22.04/24.04 (Debian 12/13 works with minor changes), an NVIDIA GPU with a recent driver and <code>nvidia-container-toolkit</code>, Docker Engine 27+ with Compose v2.24+, 32 GiB RAM (64+ preferred), 100+ GiB free disk, a domain pointing at the host, ports 80/443 reachable for ACME. Proxmox users read section 3 first.</p>
+    <p>The free <a href="calculator.html">calculator</a> gives the VRAM math before you buy hardware.</p>
+
+    <h2 id="install">2. Install</h2>
+    <pre><code>sudo apt update &amp;&amp; sudo apt install -y ca-certificates curl gnupg jq restic ufw
+
+# NVIDIA driver, then nvidia-container-toolkit
+sudo nvidia-ctk runtime configure --runtime=docker
+sudo systemctl restart docker
+
+# Docker Engine + compose plugin from download.docker.com, then:
+sudo ufw default deny incoming
+sudo ufw allow 22/tcp &amp;&amp; sudo ufw allow 80,443/tcp &amp;&amp; sudo ufw enable
+
+unzip inferencekit-v1.0.0.zip -d /opt &amp;&amp; cd /opt/inferencekit
+./scripts/preflight.sh
+./scripts/init.sh --domain llm.example.com --email you@example.com --model Qwen/Qwen3-32B
+./scripts/pick-config.py --gpus 1 --vram 80 --gpu-name h100 --model Qwen/Qwen3-32B --quant fp8
+docker compose --profile core up -d
+./scripts/smoke.sh</code></pre>
+    <p><code>pick-config.py</code> prints the <code>TENSOR_PARALLEL</code>, <code>MAX_MODEL_LEN</code>, <code>MAX_NUM_SEQS</code> and quantisation flags for your box. Put them in <code>.env</code>, re-run preflight, then start. The smoke test proves DNS, TLS, gateway auth, engine and generation end to end.</p>
+    <p>Add observability with <code>docker compose --profile core --profile obs up -d</code>. Grafana and Prometheus bind to loopback; reach them over SSH.</p>
+
+    <h2 id="proxmox">3. Proxmox GPU passthrough</h2>
+    <p>Two shapes: a VM with PCIe passthrough (most compatible) or an LXC with device passthrough (less overhead). Do not run production on the Proxmox host.</p>
+    <pre><code># host: /etc/default/grub
+GRUB_CMDLINE_LINUX_DEFAULT="quiet intel_iommu=on iommu=pt"
+# then: update-grub, add vfio modules, bind the GPU ids, update-initramfs, reboot
+
+# VM
+qm set 200 -machine q35 -cpu host,hidden=1
+qm set 200 -hostpci0 0000:0a:00,pcie=1,x-vga=0
+
+# LXC
+pct set 210 -features nesting=1,keyctl=1
+pct set 210 -dev0 /dev/nvidia0
+pct set 210 -lxc.cgroup2.devices.allow: c 195:* rwm</code></pre>
+    <p>In an LXC the driver version inside must match the host, and <code>nvidia-smi</code> must work inside before continuing. Full failure table and sizing notes are in the download.</p>
+
+    <h2 id="hardening">4. Hardening</h2>
+    <p>The stack default-denies: only 443 public, loopback UIs, <code>no-new-privileges</code>, pinned images, hashed keys. You still own the host:</p>
+    <pre><code>sudo sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
+sudo sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config
+sudo systemctl reload ssh
+sudo apt install unattended-upgrades &amp;&amp; sudo dpkg-reconfigure -plow unattended-upgrades</code></pre>
+    <p>One virtual key per tenant with <code>max_budget</code>, <code>budget_duration</code>, <code>rpm_limit</code>. Never ship the master key. Rotate with <code>./scripts/rotate-keys.sh</code>. Optionally restrict the API with a Caddy <code>remote_ip</code> matcher; Cloudflare users keep the origin firewalled to Cloudflare ranges.</p>
+    <p>Logs contain client IPs, not prompts, by default. If you enable prompt logging for audit, document retention under GDPR.</p>
+
+    <h2 id="monitoring">5. Monitoring</h2>
+    <p>Prometheus scrapes vLLM, LiteLLM, DCGM, node-exporter and itself. Grafana ships an engine dashboard. Alerts cover engine down, gateway down, GPU over 85 °C, GPU memory over 95%, disk under 12% and a 5% gateway error rate; they route to <code>ALERT_WEBHOOK_URL</code>.</p>
+    <pre><code># the four numbers that matter
+vllm:num_requests_waiting
+histogram_quantile(0.95, sum by (le) (rate(vllm:time_to_first_token_seconds_bucket[5m])))
+sum(rate(vllm:generation_tokens_total[5m])) by (instance)
+DCGM_FI_DEV_GPU_TEMP</code></pre>
+    <p>Rising queue with flat throughput means you are out of capacity. Climbing TTFT means prefill is starving decode. Test the alert route by stopping the engine once.</p>
+
+    <h2 id="runbook">6. Runbook</h2>
+    <p>Daily: <code>docker compose ps</code>, <code>/healthz</code>, 24h error grep, key spend, disk, GPU temperature. Weekly: backups verified, stale keys deleted, release notes read.</p>
+    <p><strong>Engine OOM loop:</strong> lower <code>GPU_MEMORY_UTILIZATION</code> to 0.85, lower context or concurrency, use a smaller quantisation. <strong>Xid / GPU gone:</strong> stop, <code>dmesg -T | grep -i xid</code>, reboot, check power and riser. <strong>ACME failure:</strong> fix DNS and port 80, check Caddy logs, wait out rate limits. <strong>Disk full:</strong> prune images, delete unused models. <strong>Leaked key:</strong> <code>POST /key/delete</code>, rotate the master, review spend.</p>
+    <p>Drain before maintenance: stop the gateway, wait for <code>num_requests_running</code> to hit zero, work, start, smoke test, restore traffic.</p>
+
+    <h2 id="upgrades">7. Upgrades and rollback</h2>
+    <pre><code>./scripts/upgrade.sh   # records digests, pulls, recreates, smoke tests, rolls back on failure</code></pre>
+    <p>Images are pinned tags. Upgrade the engine, gateway and model one at a time. Stage on the same GPU class, benchmark p95 before and after, and never upgrade on a Friday. Manual rollback uses the generated <code>compose.rollback.yaml</code> digest pins.</p>
+
+    <h2 id="backup">8. Backup and restore</h2>
+    <p>restic, client-side encrypted, to any S3-compatible bucket. The database, <code>.env</code>, configs, TLS state and Grafana data are included; weights are not. Retention: 7 daily, 4 weekly, 3 monthly.</p>
+    <pre><code>cp backup.env.example backup.env &amp;&amp; chmod 600 backup.env
+# fill RESTIC_REPOSITORY, RESTIC_PASSWORD, AWS keys
+./scripts/backup.sh
+sudo cp deploy/inferencekit-backup.* /etc/systemd/system/ &amp;&amp; sudo systemctl enable --now inferencekit-backup.timer
+./scripts/restore.sh   # on replacement hardware</code></pre>
+    <p>Do one restore drill before you need it. A backup never restored is a hope.</p>
+
+    <h2 id="faq">9. FAQ</h2>
+    <p><strong>Why pay?</strong> The free docs explain the engine; the kit assembles the hardened gateway, TLS, monitoring, backups and rollback, and gives you a runbook and a planner. <strong>GPUs?</strong> Any NVIDIA card your driver and vLLM support; FP8 needs Ada/Hopper. <strong>Models?</strong> Any open-weight model vLLM or SGLang serves — check the license. <strong>Redistribution?</strong> Not as a template or paid product; private forks yes. <strong>Refunds?</strong> 14 days, see <a href="refunds.html">policy</a>. <strong>Support?</strong> Best-effort email for 12 months.</p>
+
+    <div class="panel" style="margin-top:36px">
+      <h3>Get the full kit</h3>
+      <p class="small">Version 1.0.0 · €39 Solo, €99 Team · 14-day refund · card or crypto.</p>
+      <a class="btn primary" href="buy.html">Buy InferenceKit</a>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div><a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 3 12l5 8M16 4l5 8-5 8"/></svg>InferenceKit</a><p class="small" style="margin-top:8px">Built in Bucharest.</p></div>
+    <div><div class="mono small" style="margin-bottom:8px">Product</div><a href="calculator.html">Calculator</a><br><a href="docs.html">Documentation</a><br><a href="buy.html">Pricing</a><br><a href="https://github.com/snailphobia/inferencekit">Free tier</a></div>
+    <div><div class="mono small" style="margin-bottom:8px">Legal</div><a href="terms.html">Terms</a><br><a href="privacy.html">Privacy</a><br><a href="refunds.html">Refunds</a></div>
+    <div><div class="mono small" style="margin-bottom:8px">Contact</div><a href="mailto:cr.zlatea+inferencekit@gmail.com">Email</a><br><span class="small">Cezar Zlatea · Bucharest, RO</span></div>
+  </div>
+</footer>
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

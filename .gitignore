@@ -1,0 +1,7 @@
+.env
+litellm.config.yaml
+benchmarks/
+backup.env
+compose.rollback.yaml
+__pycache__/
+*.pyc

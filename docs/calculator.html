@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU VRAM calculator — will my model fit? | InferenceKit</title>
+<meta name="description" content="Free VRAM and context calculator for self-hosted LLMs. Weights, KV cache, tensor parallelism, throughput estimate and a ready .env snippet. No signup.">
+<link rel="canonical" href="https://inferencekit.is-a.dev/calculator.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23c9f56d'/><path d='M11 9l-4 7 4 7M21 9l4 7-4 7' stroke='%230b1006' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 3 12l5 8M16 4l5 8-5 8"/></svg>InferenceKit</a>
+    <a class="navlink" href="calculator.html">Calculator</a>
+    <a class="navlink hide-sm" href="docs.html">Docs</a>
+    <a class="navlink" href="index.html#pricing">Pricing</a>
+    <span class="spacer"></span>
+    <a class="btn primary sm" href="buy.html">Get the kit</a>
+  </div>
+</header>
+
+<main id="main" class="section">
+  <div class="wrap">
+    <span class="eyebrow">Free planner</span>
+    <h1 style="font-size:clamp(2rem,4vw,3rem)">Will it fit?</h1>
+    <p class="lead">Weights, KV cache, context and throughput for your exact card count. Everything runs in this page; nothing is uploaded.</p>
+
+    <div class="paybox" style="margin-top:30px">
+      <form class="panel" id="calc-form">
+        <div class="grid-form">
+          <div class="field">
+            <label for="gpu">GPU</label>
+            <select id="gpu">
+              <option value="h100|80|3350">NVIDIA H100 80GB</option>
+              <option value="h200|141|4800">NVIDIA H200 141GB</option>
+              <option value="a100-80|80|2039">NVIDIA A100 80GB</option>
+              <option value="a100-40|40|1555">NVIDIA A100 40GB</option>
+              <option value="l40s|48|864">NVIDIA L40S 48GB</option>
+              <option value="a6000|48|768">NVIDIA RTX A6000 48GB</option>
+              <option value="rtx6000ada|48|960">NVIDIA RTX 6000 Ada 48GB</option>
+              <option value="4090|24|1008" selected>NVIDIA RTX 4090 24GB</option>
+              <option value="3090|24|936">NVIDIA RTX 3090 24GB</option>
+              <option value="4080|16|717">NVIDIA RTX 4080 16GB</option>
+              <option value="3080|10|760">NVIDIA RTX 3080 10GB</option>
+              <option value="l4|24|300">NVIDIA L4 24GB</option>
+              <option value="t4|16|320">NVIDIA T4 16GB</option>
+              <option value="custom|24|900">Custom / other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gpus">Number of GPUs</label>
+            <input id="gpus" type="number" min="1" max="16" step="1" value="1">
+          </div>
+          <div class="field">
+            <label for="model">Model</label>
+            <select id="model">
+              <option value="Qwen/Qwen3-8B">Qwen3 8B</option>
+              <option value="Qwen/Qwen3-14B">Qwen3 14B</option>
+              <option value="Qwen/Qwen3-32B" selected>Qwen3 32B</option>
+              <option value="Qwen/Qwen3-30B-A3B">Qwen3 30B-A3B (MoE)</option>
+              <option value="meta-llama/Llama-3.1-8B-Instruct">Llama 3.1 8B</option>
+              <option value="meta-llama/Llama-3.3-70B-Instruct">Llama 3.3 70B</option>
+              <option value="mistralai/Mistral-Small-3.2-24B-Instruct-2506">Mistral Small 24B</option>
+              <option value="google/gemma-3-27b-it">Gemma 3 27B</option>
+              <option value="deepseek-ai/DeepSeek-R1-Distill-Qwen-32B">DeepSeek R1 Distill 32B</option>
+              <option value="openai/gpt-oss-20b">gpt-oss 20B (MoE)</option>
+              <option value="openai/gpt-oss-120b">gpt-oss 120B (MoE)</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="quant">Weight precision</label>
+            <select id="quant">
+              <option value="fp16">FP16 / BF16 (2 bytes)</option>
+              <option value="fp8" selected>FP8 (1 byte, Ada/Hopper)</option>
+              <option value="awq">AWQ 4-bit</option>
+              <option value="gptq">GPTQ 4-bit</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="context">Context length (tokens)</label>
+            <input id="context" type="number" min="1024" max="131072" step="1024" value="8192">
+          </div>
+          <div class="field">
+            <label for="concurrency">Concurrent requests</label>
+            <input id="concurrency" type="number" min="1" max="256" step="1" value="8">
+          </div>
+        </div>
+        <div class="field" id="custom-fields" style="display:none">
+          <div class="grid-form">
+            <div class="field"><label for="cparams">Params (billions)</label><input id="cparams" type="number" min="0.5" step="0.1" value="7"></div>
+            <div class="field"><label for="clayers">Layers</label><input id="clayers" type="number" min="1" step="1" value="32"></div>
+            <div class="field"><label for="ckv">KV heads</label><input id="ckv" type="number" min="1" step="1" value="8"></div>
+            <div class="field"><label for="chead">Head dim</label><input id="chead" type="number" min="8" step="8" value="128"></div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" type="submit">Calculate</button>
+          <button class="btn ghost" type="button" id="reset">Reset</button>
+        </div>
+        <p class="small" style="margin:14px 0 0">Roofline estimate, ±40%. Real throughput depends on kernels, prompt shape and driver. Verify with <code>bench.sh</code>.</p>
+      </form>
+
+      <div>
+        <div class="panel" aria-live="polite">
+          <div id="verdict" class="small">Pick your hardware and press Calculate.</div>
+          <div class="bar"><i id="vram-bar"></i></div>
+          <div id="result" class="result">Nothing calculated yet.</div>
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn sm ghost" type="button" id="copy-env" disabled>Copy .env</button>
+            <a class="btn sm primary" href="buy.html">Get the full stack — €39</a>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <div class="mono small" style="margin-bottom:6px">What the paid kit adds</div>
+          <p class="small" style="margin:0">This page does the math. The kit turns it into a running stack: gateway keys and budgets, TLS, dashboards, alerts, backups, rollback and the runbook. <a href="index.html#problem">See what it covers</a>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:52px">
+      <h2 style="font-size:1.5rem">How the estimate works</h2>
+      <p>Weights are <code>params × bytes-per-param</code>. KV cache is <code>2 × layers × kv_heads × head_dim × context × concurrency × kv-bytes</code>, because every token keeps a key and a value vector per layer. Usable VRAM is 92% of total, leaving driver and fragmentation headroom. Throughput is bandwidth-bound decode: <code>bandwidth × efficiency / bytes read per step</code>, with a 55% efficiency factor and the active-parameter count for MoE. Prefill is not modelled; long prompts shift the balance toward compute.</p>
+      <p class="small">No affiliation with NVIDIA, vLLM, SGLang or the model authors. Model architecture figures are approximations; check <code>config.json</code> for exact values.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div><a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 3 12l5 8M16 4l5 8-5 8"/></svg>InferenceKit</a><p class="small" style="margin-top:8px">Built in Bucharest.</p></div>
+    <div><div class="mono small" style="margin-bottom:8px">Product</div><a href="calculator.html">Calculator</a><br><a href="docs.html">Documentation</a><br><a href="buy.html">Pricing</a><br><a href="https://github.com/snailphobia/inferencekit">Free tier</a></div>
+    <div><div class="mono small" style="margin-bottom:8px">Legal</div><a href="terms.html">Terms</a><br><a href="privacy.html">Privacy</a><br><a href="refunds.html">Refunds</a></div>
+    <div><div class="mono small" style="margin-bottom:8px">Contact</div><a href="mailto:cr.zlatea+inferencekit@gmail.com">Email</a><br><span class="small">Cezar Zlatea · Bucharest, RO</span></div>
+  </div>
+</footer>
+<script src="assets/config.js"></script>
+<script src="assets/calc.js"></script>
+</body>
+</html>

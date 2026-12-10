@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buy InferenceKit — €39 Solo / €99 Team</title>
+<meta name="description" content="Buy the InferenceKit production stack. Card or USDT/BTC. Instant download, license key, 14-day refund.">
+<link rel="canonical" href="https://inferencekit.is-a.dev/buy.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23c9f56d'/><path d='M11 9l-4 7 4 7M21 9l4 7-4 7' stroke='%230b1006' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 3 12l5 8M16 4l5 8-5 8"/></svg>InferenceKit</a>
+    <a class="navlink" href="calculator.html">Calculator</a>
+    <a class="navlink hide-sm" href="docs.html">Docs</a>
+    <a class="navlink" href="index.html#pricing">Pricing</a>
+    <span class="spacer"></span>
+    <a class="btn ghost sm" href="index.html">Back</a>
+  </div>
+</header>
+
+<main id="main" class="section">
+  <div class="wrap">
+    <span class="eyebrow">Checkout</span>
+    <h1 style="font-size:clamp(2rem,4vw,3rem)">One download. Yours to run.</h1>
+    <p class="lead">The full kit, versioned, with a commercial license. Card or crypto. The download unlocks immediately after payment.</p>
+
+    <div class="paybox" style="margin-top:30px">
+      <div>
+        <div class="panel">
+          <label>License</label>
+          <div class="btn-row" id="plan-row" style="margin-bottom:18px">
+            <button class="btn" type="button" data-plan="solo">Solo — €39 · 1 deployment</button>
+            <button class="btn" type="button" data-plan="team">Team — €99 · 3 deployments</button>
+          </div>
+
+          <label>Payment method</label>
+          <div class="btn-row" id="method-row" style="margin-bottom:22px">
+            <button class="btn" type="button" data-method="card">Card</button>
+            <button class="btn" type="button" data-method="tron">USDT (TRC20)</button>
+            <button class="btn" type="button" data-method="btc">Bitcoin</button>
+          </div>
+
+          <div id="card-panel" class="hidden">
+            <div class="notice" id="card-note">Card checkout is being activated. Use crypto below, or email for an invoice.</div>
+            <div class="btn-row" style="margin-top:14px">
+              <a class="btn primary" data-card href="mailto:cr.zlatea+inferencekit@gmail.com?subject=InferenceKit%20card%20purchase" aria-disabled="true">Pay by card</a>
+            </div>
+            <p class="small" style="margin-top:12px">Card payments are processed by a merchant of record, which also issues the VAT receipt. No card data touches this site.</p>
+          </div>
+
+          <div id="crypto-panel" class="hidden">
+            <div class="notice">Send the <strong>exact</strong> amount. The extra decimals are your order id; a different amount cannot be matched automatically. The rate is locked for 60 minutes.</div>
+            <div class="grid-form" style="margin-top:16px">
+              <div class="field"><label>Order</label><div class="mono" id="order-id">—</div></div>
+              <div class="field"><label>Status</label><div class="status pending" id="status">waiting</div></div>
+            </div>
+            <div class="field"><label>Amount</label><div class="mono" id="amount" style="font-size:20px">—</div></div>
+            <div class="field"><label>Address</label><div class="addr" id="address">—</div></div>
+            <div class="btn-row">
+              <button class="btn sm ghost" type="button" id="copy-amount">Copy amount</button>
+              <button class="btn sm ghost" type="button" id="copy-address">Copy address</button>
+              <button class="btn sm" type="button" id="check">Check payment</button>
+            </div>
+            <p class="small" style="margin:14px 0 0" id="timer">—</p>
+            <div id="paid-box" class="hidden" style="margin-top:18px">
+              <div class="notice" style="border-left-color:var(--accent)"><strong>Paid.</strong> Save the link and key below. This page can be closed and reopened in this browser.</div>
+              <div class="field" style="margin-top:14px"><label>Download</label><a class="btn primary" id="download" href="#" rel="noopener">Download inferencekit-v1.0.0.zip</a></div>
+              <div class="field"><label>License key</label><div class="addr" id="license">—</div></div>
+              <p class="small">Keep the key with your records. The license is in the ZIP.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h3 style="margin-bottom:8px">In the box</h3>
+          <p class="small">Hardened compose profiles · Caddy TLS edge · LiteLLM gateway with budgets · Prometheus/Grafana/DCGM alerts · encrypted restic backups · preflight/smoke/bench/upgrade scripts · capacity planner · Proxmox GPU guide · hardening checklist · incident runbook · commercial license. Version 1.0.0, 12 months of updates.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <div class="mono small" style="margin-bottom:10px">Order summary</div>
+          <div id="summary" class="mono" style="font-size:14px;line-height:1.9">Select a license.</div>
+          <hr style="margin:16px 0">
+          <p class="small" style="margin:0">14-day refund. If it does not start on your box, email the preflight output and get help or your money back. <a href="refunds.html">Policy</a>.</p>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <div id="qr" class="qr"><div class="small" style="padding:80px 10px;text-align:center;color:#333">QR appears here</div></div>
+          <p class="small center" style="margin:0">Scan with a wallet that supports the selected chain. Verify the network before sending.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:44px;max-width:820px">
+      <h2 style="font-size:1.4rem">Before you pay</h2>
+      <p>You need a Linux host with NVIDIA GPU(s), Docker, a domain pointing at it, and ports 80/443 reachable. The <a href="calculator.html">calculator</a> tells you whether your hardware fits. The <a href="docs.html#install">install guide</a> lists every dependency. If your setup is unusual, email first — we would rather qualify it than refund it.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div><a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 3 12l5 8M16 4l5 8-5 8"/></svg>InferenceKit</a><p class="small" style="margin-top:8px">Built in Bucharest.</p></div>
+    <div><div class="mono small" style="margin-bottom:8px">Product</div><a href="calculator.html">Calculator</a><br><a href="docs.html">Documentation</a><br><a href="index.html#pricing">Pricing</a><br><a href="https://github.com/snailphobia/inferencekit">Free tier</a></div>
+    <div><div class="mono small" style="margin-bottom:8px">Legal</div><a href="terms.html">Terms</a><br><a href="privacy.html">Privacy</a><br><a href="refunds.html">Refunds</a></div>
+    <div><div class="mono small" style="margin-bottom:8px">Contact</div><a href="mailto:cr.zlatea+inferencekit@gmail.com">Email</a><br><span class="small">Cezar Zlatea · Bucharest, RO</span></div>
+  </div>
+</footer>
+<script src="assets/config.js"></script>
+<script src="assets/qrcode.min.js"></script>
+<script src="assets/buy.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

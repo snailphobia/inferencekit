@@ -1,0 +1,35 @@
+name: inferencekit-lite
+
+services:
+  ollama:
+    image: ollama/ollama:0.12.6
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    # Uncomment on a host with an NVIDIA GPU and nvidia-container-toolkit:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  webui:
+    image: ghcr.io/open-webui/open-webui:main
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:8080"
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      WEBUI_AUTH: "false"
+    volumes:
+      - webui:/app/backend/data
+    depends_on:
+      - ollama
+
+volumes:
+  ollama:
+  webui:

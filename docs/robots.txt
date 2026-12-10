@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://inferencekit.is-a.dev/sitemap.xml
