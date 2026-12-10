@@ -26,7 +26,7 @@
 <tr><td>128k × 8</td><td>144.0 GiB</td><td>72.0 GiB</td></tr>
 <tr><td>128k × 32</td><td>576 GiB</td><td>288 GiB</td></tr>
 </table>
-<p>On 2 × H100 80 GB at <code>--gpu-memory-utilization 0.90</code>, the engine may use about 147 GiB, weights take 15.3 GiB at fp16, and roughly 130 GiB remains for cache and activations.</p>
+<p>On 2 × H100 80 GB, <code>--gpu-memory-utilization 0.90</code> is a budget of about 143 GiB, of which the weights take 15.3 GiB at fp16; the pool is whatever remains after the activation profile.</p>
 
 <h2>How vLLM actually allocates</h2>
 <p>PagedAttention does not hand each sequence its whole context up front. At startup vLLM reserves one KV pool from the memory budget, hands out blocks as sequences grow, and frees them when a sequence finishes. That changes what the two numbers mean:</p>
@@ -38,13 +38,13 @@
 
 <h2>Worst-case sizing, which is what the calculator does</h2>
 <p><code>max_num_seqs × max_model_len</code> is the memory a workload needs if every slot runs to the full context with no preemption. That is a conservative target, and it is the one the <a href="calculator.html">calculator</a> computes: it answers "what can this card hold with a fixed latency floor", not "what will merely start".</p>
-<p>The published run used <code>--max-model-len 16384 --max-num-seqs 32 --gpu-memory-utilization 0.90</code>, tensor parallel 2: 72.0 GiB of KV against ~130 GiB free, leaving ~59 GiB for activations and fragmentation, with no expected preemption at that shape.</p>
+<p>The published run used <code>--max-model-len 16384 --max-num-seqs 32 --gpu-memory-utilization 0.90</code>, tensor parallel 2. Its worst-case shape needs 72.0 GiB, and the pool vLLM actually reserved is everything left after weights and activation profiling, which is larger than that here, so no preemption is expected at the shape. The real figure is printed at startup as <code>GPU KV cache size: … tokens</code>; that line was not captured in the published run.</p>
 
 <h2>What the benchmark actually exercised</h2>
 <p>Less than the sizing. The bench sent <strong>48 requests at 8-way concurrency with 512-token prompts</strong>, and it completed with zero failures: p99 TTFT 89 ms, 2,462 tok/s, in the <a href="run-2026-12-10.html">transcript</a>. The 32 × 16k worst case was not exercised — 8 concurrent 512-token prompts are far below it. Read the numbers as a floor for this hardware, not as proof at the sizing limit.</p>
 
 <h2>Other causes, without guessing</h2>
-<p>The same troubleshooting page covers a model too large for the device and a pool with no blocks free at startup. Beyond memory, the usual suspects are a <code>--gpu-memory-utilization</code> set too high for the driver and other processes on the card, and <code>--max-model-len</code> left at a model maximum nobody needs. Both are answered on that page; neither needs a blog post to invent.</p>
+<p>The same troubleshooting page covers a model too large for the device and a pool with no blocks free at startup. Beyond memory, the usual suspects are a <code>--gpu-memory-utilization</code> set too high for the driver and other processes on the card, and <code>--max-model-len</code> left at a model maximum nobody needs. Both are answered on that page.</p>
 <p>FP8 KV (<code>--kv-cache-dtype fp8</code>) halves every figure in the table and is the change that buys context back, at a quality cost worth measuring rather than assuming.</p>
 
 <h2>Do the arithmetic before the outage</h2>
