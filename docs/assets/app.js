@@ -16,7 +16,7 @@
     });
   });
   var card = document.querySelector("[data-card]");
-  if (card && window.IK && window.IK.cardUrl) {
+  if (card && window.IK && window.IK.cardUrl && !card.getAttribute("href").includes("option=")) {
     card.href = window.IK.cardUrl;
     card.removeAttribute("aria-disabled");
     card.classList.add("primary");
