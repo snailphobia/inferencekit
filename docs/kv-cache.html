@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vLLM OOM at concurrency: the KV-cache arithmetic, with numbers — InferenceKit</title>
+<meta name="description" content="Why a vLLM box OOMs at concurrency even when the weights fit: the KV-cache arithmetic per token, worked with real numbers from a 2 × H100 deployment, and the two flags that decide it.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap nav-in"><a class="brand" href="index.html">InferenceKit</a><span class="spacer"></span><a class="btn ghost sm" href="calculator.html">Calculator</a></div></header>
+<main class="section"><div class="wrap" style="max-width:820px">
+<span class="eyebrow">Notes · KV cache</span>
+<h1 style="font-size:2.1rem">vLLM OOM at concurrency: the KV-cache arithmetic, with numbers</h1>
+<p class="small">Every “it OOMs at twelve users” I have looked at had the same cause, and it was not the weights. It was <code>--max-model-len</code> set to the model maximum while <code>--max-num-seqs</code> stayed high. This is the arithmetic that makes that combination fatal, with real figures from the 2 × H100 run published on this site.</p>
+
+<h2>The number people skip</h2>
+<p>Weights are a fixed cost and everyone sizes them. The KV cache is a per-token, per-sequence cost, and it is what actually runs out:</p>
+<pre><code>KV bytes per token = 2 × layers × kv_heads × head_dim × bytes_per_element</code></pre>
+<p>Qwen3-8B: 36 layers, 8 KV heads, head dim 128, fp16 KV.</p>
+<pre><code>2 × 36 × 8 × 128 × 2 = 147,456 bytes/token = 144 KiB per token, per sequence</code></pre>
+<p>144 KiB sounds small until it is multiplied. At the 128k the model advertises:</p>
+<table>
+<tr><th>Context × sequences</th><th>KV at fp16</th><th>KV at fp8</th></tr>
+<tr><td>16k × 32</td><td>72.0 GiB</td><td>36.0 GiB</td></tr>
+<tr><td>128k × 8</td><td>144.0 GiB</td><td>72.0 GiB</td></tr>
+<tr><td>128k × 32</td><td>576 GiB</td><td>288 GiB</td></tr>
+</table>
+<p>On 2 × H100 80 GB, at <code>--gpu-memory-utilization 0.90</code>, the engine may use about 147 GiB. Weights are 15.3 GiB at fp16, so roughly 130 GiB is left for cache and activations. 128k × 8 sequences is 144 GiB: it does not fit before activations, and no flag tuning saves it. 128k × 32 is five times over.</p>
+
+<h2>What we actually ran</h2>
+<p>The published run used <code>--max-model-len 16384 --max-num-seqs 32 --gpu-memory-utilization 0.90</code>, tensor parallel 2. Arithmetic: 72.0 GiB of KV, 15.3 GiB of weights, ~59 GiB of headroom for activations and fragmentation. It held, and the <a href="run-2026-12-10.html">transcript</a> shows it holding under a measured load: 48 requests, zero failures, p99 TTFT 89 ms, 2,462 tok/s.</p>
+<p>The same calculator on the same hardware with <code>--context 131072 --concurrency 64</code> returns a max context of <strong>14,752 tokens</strong>. That is the honest way to state it: on this box the model does not serve 128k at 64 concurrent — it serves 14.7k. Anything else is a promise the cache cannot keep.</p>
+
+<h2>The two flags, and the one that is not a flag</h2>
+<ul>
+<li><code>--max-num-seqs</code> caps concurrent sequences. Each one reserves KV for its whole context.</li>
+<li><code>--max-model-len</code> caps the context. The product of the two is what must fit, not either alone.</li>
+<li>vLLM allocates KV blocks up front at startup, from the utilisation figure. If the product is too large it either refuses to start or starts with almost no free blocks — the “OOM at twelve users” is usually the second case, and the twelve is just where the scheduler ran out.</li>
+</ul>
+<p>FP8 KV (<code>--kv-cache-dtype fp8</code>) halves every figure above. It is the change that buys context back, at a small quality cost that should be measured rather than assumed.</p>
+
+<h2>Do the arithmetic before the outage</h2>
+<p>The <a href="calculator.html">calculator</a> runs this for your card, model, quantisation, context and concurrency, and prints the flags that fit. It takes a minute and it is the same arithmetic a review is built on.</p>
+<p>If the box is already OOMing, the <a href="service.html">48-hour review</a> takes the config and the logs and returns the ranked fixes with the numbers attached, from $199 on the marketplace tiers.</p>
+
+<div class="btn-row" style="margin:26px 0"><a class="btn primary" href="calculator.html">Open the calculator</a><a class="btn ghost" href="service.html">Get the review</a></div>
+<p class="small">Numbers reproduced with <code>scripts/pick-config.py</code> from the public kit and the published run's own configuration. Qwen3-8B figures assume 8 KV heads at head dim 128; check your model's config, because grouped-query models vary and a larger KV head count changes everything above.</p>
+</div></main>
+<footer class="footer"><div class="wrap"><p class="small">InferenceKit · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></p></div></footer>
+<script data-goatcounter="https://inferencekit.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
