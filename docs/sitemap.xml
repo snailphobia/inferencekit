@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://inferencekit.is-a.dev/</loc><priority>1.0</priority></url>
-  <url><loc>https://inferencekit.is-a.dev/calculator.html</loc><priority>0.9</priority></url>
-  <url><loc>https://inferencekit.is-a.dev/service.html</loc><priority>0.95</priority></url>
-  <url><loc>https://inferencekit.is-a.dev/buy.html</loc><priority>0.9</priority></url>
-  <url><loc>https://inferencekit.is-a.dev/docs.html</loc><priority>0.7</priority></url>
-  <url><loc>https://inferencekit.is-a.dev/terms.html</loc><priority>0.3</priority></url>
-  <url><loc>https://inferencekit.is-a.dev/privacy.html</loc><priority>0.3</priority></url>
-  <url><loc>https://inferencekit.is-a.dev/refunds.html</loc><priority>0.3</priority></url>
-  <url><loc>https://inferencekit.is-a.dev/sample-report.html</loc><priority>0.7</priority></url>
-  <url><loc>https://inferencekit.is-a.dev/run-2026-12-10.html</loc><priority>0.7</priority></url>
+  <url><loc>https://snailphobia.github.io/inferencekit/</loc><priority>1.0</priority></url>
+  <url><loc>https://snailphobia.github.io/inferencekit/calculator.html</loc><priority>0.9</priority></url>
+  <url><loc>https://snailphobia.github.io/inferencekit/service.html</loc><priority>0.95</priority></url>
+  <url><loc>https://snailphobia.github.io/inferencekit/buy.html</loc><priority>0.9</priority></url>
+  <url><loc>https://snailphobia.github.io/inferencekit/docs.html</loc><priority>0.7</priority></url>
+  <url><loc>https://snailphobia.github.io/inferencekit/terms.html</loc><priority>0.3</priority></url>
+  <url><loc>https://snailphobia.github.io/inferencekit/privacy.html</loc><priority>0.3</priority></url>
+  <url><loc>https://snailphobia.github.io/inferencekit/refunds.html</loc><priority>0.3</priority></url>
+  <url><loc>https://snailphobia.github.io/inferencekit/sample-report.html</loc><priority>0.7</priority></url>
   <url><loc>https://snailphobia.github.io/inferencekit/intake.html</loc><priority>0.8</priority></url>
+  <url><loc>https://snailphobia.github.io/inferencekit/thanks.html</loc><priority>0.2</priority></url>
+  <url><loc>https://snailphobia.github.io/inferencekit/run-2026-12-10.html</loc><priority>0.7</priority></url>
 </urlset>
