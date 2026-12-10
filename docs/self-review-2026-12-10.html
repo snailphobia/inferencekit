@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-review of our own deployment — InferenceKit</title>
+<meta name="description" content="The review method turned on the author's own H100 deployment: nine findings, severities, fixes. Labelled as a self-review, not a client engagement.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap nav-in"><a class="brand" href="index.html">InferenceKit</a><span class="spacer"></span><a class="btn ghost sm" href="service.html">Back to review</a></div></header>
+<main class="section"><div class="wrap" style="max-width:880px">
+<span class="eyebrow">Self-review · same method, author's own stack</span>
+<h1 style="font-size:2.2rem">Nine findings in the deployment I published yesterday</h1>
+<p class="small">The <a href="run-2026-12-10.html">run transcript</a> proves the stack comes up. That is not the same as production. So I ran the delivery SOP against my own deployment, with the same severity scale a client gets, and published the result rather than the flattering version. It is a self-review: the author is the reviewer, and the stack is mine.</p>
+
+<div class="notice" style="margin:22px 0">Verdict: works, and would not survive a bad week. Two critical findings (no monitoring, no restart policy) mean an outage would be discovered by a user, not by an alert. Estimated 1.5 days to close the critical and high set; one of them is already fixed upstream.</div>
+
+<h2>Summary</h2>
+<table>
+<tr><th>#</th><th>Finding</th><th>Severity</th><th>Effort</th></tr>
+<tr><td>1</td><td>No monitoring: Prometheus, Alertmanager and Grafana built but never started; GPU temperature and KV saturation invisible</td><td>Critical</td><td>4 h</td></tr>
+<tr><td>2</td><td>No restart policy: each service is one <code>srun</code> step, so a dead step is a dead service until someone notices</td><td>Critical</td><td>3 h</td></tr>
+<tr><td>3</td><td>Backups are a manual local dump; no schedule, no off-host copy, no retention</td><td>High</td><td>3 h</td></tr>
+<tr><td>4</td><td>Budget enforcement was inert until prices were hand-written (fixed in kit 1.0.1)</td><td>High</td><td>done</td></tr>
+<tr><td>5</td><td>Postgres data on NFS with the socket in <code>/tmp</code>; NFS locking under load never tested</td><td>High</td><td>2 h</td></tr>
+<tr><td>6</td><td>Self-signed certificate, 30-day life, no rotation and a manual <code>SSL_CERT_FILE</code> on every client</td><td>Medium</td><td>1 h</td></tr>
+<tr><td>7</td><td>Grafana admin password generated, Grafana never started — the credential has never been exercised</td><td>Medium</td><td>included in 1</td></tr>
+<tr><td>8</td><td>Alertmanager webhook still <code>example.invalid</code>: alerts would have nowhere to go even if they fired</td><td>Medium</td><td>30 min</td></tr>
+<tr><td>9</td><td>Alias and cost-registry mismatch produced 400s until the model was renamed consistently</td><td>Low</td><td>done</td></tr>
+</table>
+
+<h2>1 · No monitoring <span class="verdict bad">CRITICAL</span></h2>
+<p><strong>Evidence.</strong> The compose file ships a full observability profile, and the run started none of it: no Prometheus, no DCGM exporter, no Alertmanager, no Grafana. <code>nvidia-smi</code> was the only telemetry and it was read by hand.</p>
+<p><strong>Impact.</strong> A KV-cache saturation or a thermal throttle is invisible until requests queue. It also makes the p99 in the transcript a number without a history behind it.</p>
+<p><strong>Fix.</strong> Start the obs profile, point Alertmanager at a real webhook, and add three alerts before any client demo: KV utilisation above 0.9 for 5 minutes, TTFT p95 above target for 10 minutes, GPU temperature above 83 °C.</p>
+
+<h2>2 · No restart policy <span class="verdict bad">CRITICAL</span></h2>
+<p><strong>Evidence.</strong> Every service runs as a bare <code>srun --overlap</code> step. Under compose there is <code>restart: unless-stopped</code>; here there is nothing. During the rollback drill the engine was down for 57 seconds and only came back because a human polled health and restarted it.</p>
+<p><strong>Impact.</strong> An OOM kill or a node hiccup is an outage of unknown length, discovered by a user.</p>
+<p><strong>Fix.</strong> A supervisor per service (<code>systemd --user</code>, or a small loop with backoff) plus a health-gated start order: Postgres, gateway, edge.</p>
+
+<h2>3 · Backups are a drill, not a policy <span class="verdict ok">HIGH</span></h2>
+<p><strong>Evidence.</strong> <code>backup/litellm-20261210T203005Z.sql</code> exists because it was made by hand. No timer, no restic repository, no off-host copy, no retention rule.</p>
+<p><strong>Impact.</strong> Lose the NFS directory and every key, alias, budget and spend record goes with it.</p>
+<p><strong>Fix.</strong> Nightly <code>pg_dump</code> piped to restic into object storage, 7/4/3 retention, key held off-host, and the restore drill put on a monthly schedule rather than done once.</p>
+
+<h2>4 · Budgets were inert <span class="verdict ok">HIGH</span></h2>
+<p><strong>Evidence.</strong> The shipped gateway template set no <code>input_cost_per_token</code> or <code>output_cost_per_token</code>, so spend stayed 0 and a key with <code>max_budget</code> never tripped. The 422 in the transcript only happened because the prices were typed in by hand first.</p>
+<p><strong>Impact.</strong> Every budgeted key silently unlimited. This is the worst class of bug: the control looks present.</p>
+<p><strong>Fix.</strong> Fixed upstream in 1.0.1 — <code>init.sh</code> renders prices from <code>PRICE_IN_PER_MTOK</code> / <code>PRICE_OUT_PER_MTOK</code> and refuses to run without <code>openssl</code>.</p>
+
+<h2>5 · Postgres on NFS <span class="verdict ok">HIGH</span></h2>
+<p><strong>Evidence.</strong> <code>--bind $HOME/ik-demo/pgdata:/var/lib/postgresql/data</code> with the socket forced to <code>/tmp</code> because <code>/run/postgresql</code> is read-only. The restore worked in a quiet moment.</p>
+<p><strong>Impact.</strong> NFS locking and fsync semantics under concurrent writes are exactly where a database on a network filesystem goes wrong, and one restore on an idle box does not clear it.</p>
+<p><strong>Fix.</strong> A local scratch disk if one exists, otherwise test under concurrent writes and document the risk to the client in writing.</p>
+
+<h2>6–9 · Medium and low</h2>
+<p><strong>6.</strong> A 30-day self-signed certificate with no rotation. Clients need <code>SSL_CERT_FILE</code> by hand. Fix: a documented one-command reissue, or an internal CA with a year of life.</p>
+<p><strong>7.</strong> Grafana credentials generated, never used. Fix: covered by starting the stack and logging in once from the runbook.</p>
+<p><strong>8.</strong> <code>ALERT_WEBHOOK_URL=https://example.invalid/webhook</code> still in <code>.env</code>. Fix: a real endpoint, and a test alert fired end to end.</p>
+<p><strong>9.</strong> The gateway rejected <code>qwen3-8b</code> with 400 until the registry, alias and key model list agreed. Fix: an init-time check that the alias in <code>.env</code> matches the gateway config.</p>
+
+<h2>What this says about the review</h2>
+<p>Everything above came from the supplied config and logs plus one arithmetic run — no SSH to the client, no guessing. The two critical findings are structural, not exotic, and both are the kind of thing that reads as fine until the first bad night.</p>
+<p class="small">Arithmetic used: <code>pick-config.py --gpus 2 --vram 80 --gpu-name h100 --model Qwen/Qwen3-8B --quant fp16 --context 16384 --concurrency 32</code> → 15.3 GiB weights, 72.0 GiB KV at target, fits with ~59 GiB headroom. At 64k the context clamps to 29,505.</p>
+
+<div class="btn-row" style="margin:26px 0"><a class="btn primary" href="service.html">Have your stack reviewed</a><a class="btn ghost" href="run-2026-12-10.html">Read the run first</a></div>
+</div></main>
+<footer class="footer"><div class="wrap"><p class="small">InferenceKit · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></p></div></footer>
+<script data-goatcounter="https://inferencekit.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

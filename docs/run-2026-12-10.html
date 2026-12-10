@@ -120,6 +120,7 @@ wait 17 health=200</code></pre>
 <h2>What is still unproven</h2>
 <p>No monitoring (Prometheus, Alertmanager, Grafana), no real domain and public ACME issuance, no multi-tenant concurrency at scale, and no long-soak. A buyer's host will differ in ways that matter. The next transcript covers monitoring and a 24-hour soak on the same node.</p>
 
+<p class="small">The same method turned on this deployment, with severities, is in the <a href="self-review-2026-12-10.html">self-review</a> — nine findings, two critical.</p>
 <div class="btn-row" style="margin:28px 0"><a class="btn primary" href="service.html">Have a stack reviewed</a><a class="btn ghost" href="https://github.com/snailphobia/inferencekit">Read the kit</a></div>
 <p class="small">Raw logs stay on the node for 30 days. The <a href="https://github.com/snailphobia/inferencekit/blob/main/research/run-2026-12-10/bench-48x512x128.json">benchmark JSON</a> and the <a href="https://github.com/snailphobia/inferencekit/blob/main/research/run-2026-12-10/transcript.md">plain-text transcript</a> are in the public repository.</p>
 </div></main>
