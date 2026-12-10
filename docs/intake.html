@@ -49,11 +49,25 @@
       <div class="field"><label for="f-links">Links to configs or logs (optional)</label><input id="f-links" name="links" placeholder="gist, pastebin, or say 'will email'"></div>
       <button class="btn primary" type="submit">Send fit check</button>
       <p class="small" style="margin:14px 0 0">Goes to one person, not a CRM. Reply within one working day. If it is a fit, you get the €490 link and the 48-hour clock starts when the material lands.</p>
+      <p class="small" style="margin:10px 0 0;display:none" id="slow">The relay is slow. <a id="slow-link" href="mailto:cr.zlatea+inferencekit@gmail.com">Send the same thing by email</a> — it opens pre-filled.</p>
     </form>
 
     <p class="small" style="margin-top:22px">Prefer email? Write to <a href="mailto:cr.zlatea+inferencekit@gmail.com?subject=InferenceKit%20review%20%E2%80%94%20fit%20check">cr.zlatea+inferencekit@gmail.com</a>. Already decided? <a href="buy.html?plan=review">Pay €490</a> and the intake comes back by email.</p>
   </div>
 </main>
+<script>
+(function(){
+  var f=document.querySelector("form"), slow=document.getElementById("slow"), link=document.getElementById("slow-link");
+  f.addEventListener("submit", function(){
+    var v=function(n){var e=f.querySelector("[name="+n+"]");return e?e.value:"";};
+    var body="Host / GPU: "+v("host")+"\nEngine and model: "+v("engine")+"\nLoad and p95: "+v("load")+"\nLinks: "+v("links")+"\n\nWhat hurts:\n"+v("problem")+"\n\n"+v("name")+" <"+v("email")+">";
+    setTimeout(function(){
+      link.href="mailto:cr.zlatea+inferencekit@gmail.com?subject="+encodeURIComponent("InferenceKit fit check")+"&body="+encodeURIComponent(body);
+      slow.style.display="block";
+    },8000);
+  });
+})();
+</script>
 
 <footer class="footer">
   <div class="wrap small">
