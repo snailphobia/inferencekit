@@ -78,7 +78,7 @@
   function startOrder() {
     if (state.method === "card") return;
     var o = state.order;
-    if (o && o.plan === state.plan && o.method === state.method && o.status === "pending" && Date.now() - o.created < LIFETIME) {
+    if (o && o.plan === state.plan && o.method === state.method && (o.status === "paid" || Date.now() - o.created < LIFETIME)) {
       renderOrder(); pollLoop(); return;
     }
     newOrder();
@@ -210,10 +210,10 @@
   // restore
   try {
     var saved = JSON.parse(localStorage.getItem("ik_order") || "null");
-    if (saved && saved.plan) { state.order = saved; state.plan = saved.plan; }
+    if (saved && saved.plan) { state.order = saved; state.plan = saved.plan; state.method = saved.method || state.method; }
   } catch (e) {}
 
   selectPlan(state.plan);
-  selectMethod(state.order && state.order.method === "btc" ? "btc" : "tron");
+  selectMethod(state.method);
   if (state.order && state.order.status === "pending") pollLoop();
 })();
