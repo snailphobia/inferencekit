@@ -2,7 +2,7 @@
   var IK = window.IK;
   var $ = function (id) { return document.getElementById(id); };
   var LIFETIME = 60 * 60 * 1000;
-  var state = { plan: "solo", method: "tron", order: null, timer: null, poll: null };
+  var state = { plan: "solo", method: "card", order: null, timer: null, poll: null };
 
   var q = new URLSearchParams(location.search);
 
@@ -41,9 +41,10 @@
       a.textContent = "Pay by card";
     }
     var note = $("card-note");
-    if (note) note.textContent = plan().service
-      ? "The fixed-scope services are invoiced by email: one message, bank transfer or crypto, and the clock starts when the material lands. The kit is included."
-      : "Card, PayPal and Apple Pay are handled by Gumroad, who also issue the receipt and the VAT invoice. Crypto is below if you prefer it.";
+    if (note) note.textContent = "Card, PayPal and Apple Pay are handled by Gumroad, who also issue the receipt and the VAT invoice. Crypto is below if you prefer it.";
+    var cta = $("service-cta");
+    if (cta) cta.href = "mailto:" + IK.contact + "?subject=" + encodeURIComponent("InferenceKit service — quote") +
+      "&body=" + encodeURIComponent("Service: " + plan().label + "\nHost / GPU:\nWhat hurts:\n");
   }
 
   function selectPlan(p) {
@@ -53,7 +54,22 @@
     });
     renderSummary();
     syncCard();
+    applyServiceMode();
     if (state.order) startOrder();
+  }
+
+  function applyServiceMode() {
+    var svc = !!plan().service;
+    $("method-row").classList.toggle("hidden", svc);
+    $("service-panel").classList.toggle("hidden", !svc);
+    if (svc) {
+      $("card-panel").classList.add("hidden");
+      $("crypto-panel").classList.add("hidden");
+    } else if (state.method === "card") {
+      $("card-panel").classList.remove("hidden");
+    } else {
+      $("crypto-panel").classList.remove("hidden");
+    }
   }
 
   function selectMethod(m) {
@@ -263,6 +279,7 @@
 
   selectPlan(state.plan);
   selectMethod(state.method);
+  applyServiceMode();
   syncCard();
   if (state.order && state.order.status === "pending") pollLoop();
 })();
