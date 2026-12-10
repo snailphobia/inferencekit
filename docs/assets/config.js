@@ -1,7 +1,7 @@
 window.IK = {
   version: "1.0.0",
   product: "InferenceKit",
-  contact: "cr.zlatea+inferencekit@gmail.com",
+  contact: "inferencekit@replyloop.com",
   prices: { solo: 39, team: 99, review: 490, deployment: 1490 },
   plans: {
     solo:    { label: "Solo license",             note: "1 deployment, 3 engineers",        service: false },

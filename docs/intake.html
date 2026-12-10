@@ -31,7 +31,7 @@
     <h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">What are we looking at?</h1>
     <p class="lead">Six lines is enough to quote and schedule. If the stack does not fit a review, you get that answer instead of an invoice. Nothing here needs server access.</p>
 
-    <form class="panel" id="fit" action="mailto:cr.zlatea+inferencekit@gmail.com" method="post" enctype="text/plain" style="margin-top:26px">
+    <form class="panel" id="fit" action="mailto:inferencekit@replyloop.com" method="post" enctype="text/plain" style="margin-top:26px">
       <input type="hidden" name="subject" value="InferenceKit fit check">
       <div class="grid-form">
         <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" required autocomplete="name"></div>
@@ -46,10 +46,10 @@
       <div class="field"><label for="f-links">Links to configs or logs (optional)</label><input id="f-links" name="links" placeholder="gist, pastebin, or say 'will email'"></div>
       <button class="btn primary" type="submit">Open in mail</button>
       <p class="small" style="margin:14px 0 0">The button opens the same text in your mail app, addressed to one person. Nothing is stored on this site and there is no signup. Reply within one working day; if it is a fit you get the €490 link and the clock starts when the material lands.</p>
-      <p class="small" style="margin:10px 0 0"><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;su=InferenceKit%20fit%20check&amp;to=cr.zlatea%2Binferencekit%40gmail.com" target="_blank" rel="noopener">Using Gmail in a browser?</a> Copy the six lines into a new message.</p>
+      <p class="small" style="margin:10px 0 0"><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;su=InferenceKit%20fit%20check&amp;to=inferencekit%40replyloop.com" target="_blank" rel="noopener">Using Gmail in a browser?</a> Copy the six lines into a new message.</p>
     </form>
 
-    <p class="small" style="margin-top:22px">Prefer email? Write to <a href="mailto:cr.zlatea+inferencekit@gmail.com?subject=InferenceKit%20review%20%E2%80%94%20fit%20check">cr.zlatea+inferencekit@gmail.com</a>. Already decided? <a href="buy.html?plan=review">Pay €490</a> and the intake comes back by email.</p>
+    <p class="small" style="margin-top:22px">Prefer email? Write to <a href="mailto:inferencekit@replyloop.com?subject=InferenceKit%20review%20%E2%80%94%20fit%20check">inferencekit@replyloop.com</a>. Already decided? <a href="buy.html?plan=review">Pay €490</a> and the intake comes back by email.</p>
   </div>
 </main>
 <script>
@@ -59,7 +59,7 @@
     ev.preventDefault();
     var v=function(n){var e=f.querySelector('[name="'+n+'"]');return e?e.value:"";};
     var body="Host / GPU: "+v("host")+"\nEngine and model: "+v("engine")+"\nLoad and p95: "+v("load")+"\nLinks: "+v("links")+"\n\nWhat hurts:\n"+v("problem")+"\n\n"+v("name")+" <"+v("email")+">";
-    location.href="mailto:cr.zlatea+inferencekit@gmail.com?subject="+encodeURIComponent("InferenceKit fit check")+"&body="+encodeURIComponent(body);
+    location.href="mailto:inferencekit@replyloop.com?subject="+encodeURIComponent("InferenceKit fit check")+"&body="+encodeURIComponent(body);
   });
 })();
 </script>
