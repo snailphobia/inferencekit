@@ -9,7 +9,7 @@ window.IK = {
     review:  { label: "Stack review, 48 hours",   note: "KV/VRAM, latency, keys, recovery, unit cost", service: true },
     deployment: { label: "Deployment, one host",  note: "one model on one host, handover and runbook", service: true }
   },
-  cardUrl: "",
+  cardUrl: "https://inferencekit.gumroad.com/l/inferencekit",
   btc: "bc1qzehtwr0gfqllevpqp54qndc5e0qvy9uq7p5snl",
   tron: "TB2tCRRkaAccVQsX8dKSwkpV1aeAGUjiq8",
   eth: "0x5e1d26Dc2E7fAbBb1778390a99427d6Da68842C5",
