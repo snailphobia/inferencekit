@@ -15,7 +15,7 @@
   <div class="wrap nav-in">
     <a class="brand" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 3 12l5 8M16 4l5 8-5 8"/></svg>InferenceKit</a>
     <a class="navlink" href="service.html">Review</a>
-    <a class="navlink" href="sample-report.html">Sample</a>
+    <a class="navlink" href="sample-report.html">Example</a>
     <a class="navlink" href="calculator.html">Calculator</a>
     <a class="navlink hide-sm" href="docs.html">Docs</a>
     <a class="navlink" href="index.html#pricing">Kit</a>
@@ -49,7 +49,7 @@
         <div class="card"><h3>3 · Access control</h3><p>Key handling, per-tenant budgets and revocation, exposure of the engine port, TLS and headers, admin surface, log leakage.</p></div>
         <div class="card"><h3>4 · Failure and recovery</h3><p>Backups that actually restore, upgrade rollback, health checks, alert routes, what happens on GPU Xid or disk full. A short incident drill.</p></div>
         <div class="card"><h3>5 · Unit economics</h3><p>Cost per million tokens, utilisation, break-even against the API you would otherwise use. Sometimes the answer is “don’t self-host this model”.</p></div>
-        <div class="card"><h3>Deliverable</h3><p>Markdown + PDF report, severity-ranked, with a reviewed compose/flag diff and a 30-minute call. One revision round included. <a href="sample-report.html">Read an anonymised sample</a>.</p></div>
+        <div class="card"><h3>Deliverable</h3><p>Markdown + PDF report, severity-ranked, with a reviewed compose/flag diff and a 30-minute call. One revision round included. <a href="sample-report.html">Read an example report</a>.</p></div>
       </div>
     </div>
   </section>
@@ -82,8 +82,8 @@
   <section class="section">
     <div class="wrap" style="max-width:900px">
       <h2>Why this person</h2>
-      <p>I am Cezar Zlatea, an infrastructure engineer in Bucharest. I build and operate GPU inference stacks — vLLM and SGLang on Proxmox and bare metal, LiteLLM gateways with per-tenant budgets, DCGM alerting, restic restores, digest-pinned upgrades with rollback. InferenceKit is the packaged version of that work, and the sample report is the shape of a real engagement.</p>
-      <p class="small">Everything I claim is checkable before you pay: the kit is <a href="https://github.com/snailphobia/inferencekit">public</a>, the report is <a href="sample-report.html">published</a>, the deployment transcript is <a href="run-2026-12-10.html">published</a> with every deviation listed, and the code is the code I ran. No account manager, no deck.</p>
+      <p>I am Cezar Zlatea, an infrastructure engineer in Bucharest. InferenceKit is the stack I run: this repository ships the vLLM/SGLang profiles, the LiteLLM gateway with per-tenant keys and budgets, TLS termination, DCGM alerting, restic restore and digest-pinned upgrades with rollback. The <a href="run-2026-12-10.html">2026-12-10 run</a> is me deploying it end to end on two H100s, failures included.</p>
+      <p class="small">Everything I claim is checkable before you pay: the kit is <a href="https://github.com/snailphobia/inferencekit">public</a>, the <a href="sample-report.html">example report</a> shows the exact output format, the deployment transcript is <a href="run-2026-12-10.html">published</a> with every deviation listed, and the code is the code I ran. No account manager, no deck.</p>
       <p class="small">If your stack is Kubernetes-native, say so in the fit check — the review still applies, the diff will be YAML.</p>
     </div>
   </section>

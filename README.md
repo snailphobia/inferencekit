@@ -14,7 +14,7 @@ rollback and runbook) lives on the site.
 
 A fixed-scope 48-hour review of an existing stack is €490: memory/context sizing, p95
 latency, key exposure, recovery and unit cost, with a severity-ranked report and a
-reviewed diff. Sample: https://snailphobia.github.io/inferencekit/sample-report.html
+reviewed diff. Example report (illustrative): https://snailphobia.github.io/inferencekit/sample-report.html
 
 ## Free tier
 

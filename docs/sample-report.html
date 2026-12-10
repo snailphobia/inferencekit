@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sample review — InferenceKit</title>
-<meta name="description" content="Anonymised sample of the InferenceKit fixed-scope LLM stack review: findings, severity, impact and the exact fix.">
+<title>Example report (illustrative) — InferenceKit</title>
+<meta name="description" content="Illustrative example of the InferenceKit fixed-scope LLM stack review: findings, severity, impact and the exact fix. Built from common failure patterns, not a client engagement.">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <header class="nav"><div class="wrap nav-in"><a class="brand" href="index.html">InferenceKit</a><span class="spacer"></span><a class="btn ghost sm" href="service.html">Back to review</a></div></header>
 <main class="section"><div class="wrap" style="max-width:860px">
-<span class="eyebrow">Sample · anonymised</span>
+<span class="eyebrow">Example report · illustrative, not a client engagement</span>
 <h1 style="font-size:2.2rem">Review: 2 × L40S, vLLM, Qwen3-32B FP8</h1>
-<p class="small">Client name removed. Host: Ubuntu 24.04, driver 570, Docker 27, 2 × L40S 48 GB, 128 GiB RAM. Load: ~40k requests/day, peaks of 14 concurrent. Provided: compose file, engine flags, 24 h of logs, Prometheus snapshot. No SSH.</p>
+<p class="small">This is a worked example, not a delivered engagement. It is built from the failure patterns that recur in self-hosted vLLM stacks, and the numbers are representative of that shape: Ubuntu 24.04, driver 570, Docker 27, 2 × L40S 48 GB, 128 GiB RAM, ~40k requests/day with peaks of 14 concurrent, compose file and engine flags provided, no SSH. Read it as the format and the depth you would get.</p>
 
 <div class="notice" style="margin:22px 0">Verdict: usable but fragile. Three critical findings explain the two OOM crashes this week, and the engine is reachable from the internet without TLS. Estimated 3–4 days of work; the critical set is under a day.</div>
 
