@@ -5,7 +5,9 @@
   var state = { plan: "solo", method: "tron", order: null, timer: null, poll: null };
 
   var q = new URLSearchParams(location.search);
-  if (q.get("plan") === "team") state.plan = "team";
+  var wanted = q.get("plan");
+  if (wanted && (IK.plans[wanted] || {}).label) state.plan = wanted;
+  if (wanted) document.querySelectorAll("[data-plan]").forEach(function (b) { b.classList.toggle("primary", b.dataset.plan === wanted); });
 
   function selectPlan(p) {
     state.plan = p;
@@ -26,13 +28,18 @@
     if (m !== "card") startOrder();
   }
 
+  function plan() { return IK.plans[state.plan] || IK.plans.solo; }
+
   function renderSummary() {
-    var price = IK.prices[state.plan];
+    var p = plan(), price = IK.prices[state.plan];
     $("summary").innerHTML =
-      "<div>InferenceKit · " + (state.plan === "team" ? "Team" : "Solo") + "</div>" +
-      "<div>License: " + (state.plan === "team" ? "3 deployments, 10 engineers" : "1 deployment, 3 engineers") + "</div>" +
-      "<div>Updates and support: 12 months</div>" +
+      "<div>InferenceKit · " + p.label + "</div>" +
+      "<div>" + p.note + "</div>" +
+      (p.service ? "<div>Kit and licence included</div>" : "<div>Updates and support: 12 months</div>") +
       "<div style=\"color:var(--accent);margin-top:6px\">€" + price + "</div>";
+    $("refund-note").innerHTML = (p.service
+      ? "Refund in full if the report finds nothing actionable. "
+      : "14-day refund. ") + "<a href=\"refunds.html\">Policy</a>.";
   }
 
   function rates() {
@@ -102,6 +109,9 @@
       $("paid-box").classList.remove("hidden");
       $("download").href = IK.downloadBase + "/inferencekit-v1.0.0.zip";
       $("license").textContent = o.license;
+      var svc = !!plan().service;
+      $("kit-delivery").classList.toggle("hidden", svc);
+      $("service-delivery").classList.toggle("hidden", !svc);
       $("timer").textContent = "Paid. Download and key saved locally in this browser.";
     } else {
       $("status").textContent = "waiting";

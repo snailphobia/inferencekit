@@ -25,7 +25,7 @@
 <main id="main" class="section">
   <div class="wrap">
     <span class="eyebrow">Checkout</span>
-    <h1 style="font-size:clamp(2rem,4vw,3rem)">One download. Yours to run.</h1>
+    <h1 style="font-size:clamp(2rem,4vw,3rem)">Buy the kit, or my time.</h1>
     <p class="lead">Need a company invoice or someone to take responsibility? <a href="service.html">Start with a fixed-scope review</a>. Otherwise the kit is instant. The full kit, versioned, with a commercial license. Crypto unlocks the download immediately; card invoices are issued by email while the processor is being connected.</p>
 
     <div class="paybox" style="margin-top:30px">
@@ -35,6 +35,11 @@
           <div class="btn-row" id="plan-row" style="margin-bottom:18px">
             <button class="btn" type="button" data-plan="solo">Solo — €39 · 1 deployment</button>
             <button class="btn" type="button" data-plan="team">Team — €99 · 3 deployments</button>
+          </div>
+          <label>Or fixed-scope work, kit included</label>
+          <div class="btn-row" id="service-row" style="margin-bottom:18px">
+            <button class="btn" type="button" data-plan="review">Stack review, 48h — €490</button>
+            <button class="btn" type="button" data-plan="deployment">Deployment, one host — €1,490</button>
           </div>
 
           <label>Payment method</label>
@@ -68,8 +73,13 @@
             <p class="small" style="margin:14px 0 0" id="timer">—</p>
             <div id="paid-box" class="hidden" style="margin-top:18px">
               <div class="notice" style="border-left-color:var(--accent)"><strong>Paid.</strong> Save the link and key below. This page can be closed and reopened in this browser.</div>
-              <div class="field" style="margin-top:14px"><label>Download</label><a class="btn primary" id="download" href="#" rel="noopener">Download inferencekit-v1.0.0.zip</a></div>
-              <div class="field"><label>License key</label><div class="addr" id="license">—</div></div>
+              <div id="kit-delivery">
+                <div class="field" style="margin-top:14px"><label>Download</label><a class="btn primary" id="download" href="#" rel="noopener">Download inferencekit-v1.0.0.zip</a></div>
+                <div class="field"><label>License key</label><div class="addr" id="license">—</div></div>
+              </div>
+              <div id="service-delivery" class="hidden">
+                <p class="small" style="margin-top:12px"><strong>Next step.</strong> Within one working day you get a short intake email: send configs and logs for the review, or host and model details for the deployment. No server access needed to start. Keep the order id above; the kit is included either way.</p>
+              </div>
               <p class="small">Keep the key with your records. The license is in the ZIP. Need a receipt for a company? Email the order id to <a href="mailto:cr.zlatea+inferencekit@gmail.com">cr.zlatea+inferencekit@gmail.com</a>.</p>
             </div>
           </div>
@@ -86,7 +96,7 @@
           <div class="mono small" style="margin-bottom:10px">Order summary</div>
           <div id="summary" class="mono" style="font-size:14px;line-height:1.9">Select a license.</div>
           <hr style="margin:16px 0">
-          <p class="small" style="margin:0">14-day refund. If it does not start on your box, email the preflight output and get help or your money back. <a href="refunds.html">Policy</a>.</p>
+          <p class="small" style="margin:0" id="refund-note">14-day refund. If it does not start on your box, email the preflight output and get help or your money back. <a href="refunds.html">Policy</a>.</p>
         </div>
         <div class="panel" style="margin-top:16px">
           <div id="qr" class="qr"><div class="small" style="padding:80px 10px;text-align:center;color:#333">QR appears here</div></div>
