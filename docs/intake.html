@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fit check — send the details | InferenceKit</title>
+<meta name="description" content="Send the stack details for a fixed-scope 48-hour review: host, GPU, engine, model, latency target and what hurts. €490, refund if nothing is actionable.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://snailphobia.github.io/inferencekit/intake.html">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4 3 12l5 8M16 4l5 8-5 8"/></svg>
+      InferenceKit
+    </a>
+    <a class="navlink" href="service.html">Review</a>
+    <a class="navlink" href="sample-report.html">Sample</a>
+    <a class="navlink hide-sm" href="docs.html">Docs</a>
+    <span class="spacer"></span>
+    <a class="btn primary sm" href="buy.html?plan=review">Pay €490</a>
+  </div>
+</header>
+
+<main id="main" class="section">
+  <div class="wrap" style="max-width:760px">
+    <span class="eyebrow">Fit check</span>
+    <h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">What are we looking at?</h1>
+    <p class="lead">Six lines is enough to quote and schedule. If the stack does not fit a review, you get that answer instead of an invoice. Nothing here needs server access.</p>
+
+    <form class="panel" action="https://formsubmit.co/cr.zlatea+inferencekit@gmail.com" method="POST" style="margin-top:26px">
+      <input type="hidden" name="_subject" value="InferenceKit fit check">
+      <input type="hidden" name="_next" value="https://snailphobia.github.io/inferencekit/thanks.html">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_template" value="table">
+      <div class="grid-form">
+        <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" required autocomplete="name"></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required autocomplete="email"></div>
+      </div>
+      <div class="field"><label for="f-host">Host and GPU</label><input id="f-host" name="host" placeholder="e.g. Proxmox on 2×4090, 128 GB RAM" required></div>
+      <div class="grid-form">
+        <div class="field"><label for="f-engine">Engine and model</label><input id="f-engine" name="engine" placeholder="e.g. vLLM 0.9, Qwen3 32B AWQ" required></div>
+        <div class="field"><label for="f-users">Concurrent users, target p95</label><input id="f-users" name="load" placeholder="e.g. 20 users, p95 under 4 s"></div>
+      </div>
+      <div class="field"><label for="f-hurts">What hurts</label><textarea id="f-hurts" name="problem" rows="5" placeholder="OOMs at long context, p95 over 30 s, keys in a .env, no restore test, cost unknown…" required></textarea></div>
+      <div class="field"><label for="f-links">Links to configs or logs (optional)</label><input id="f-links" name="links" placeholder="gist, pastebin, or say 'will email'"></div>
+      <button class="btn primary" type="submit">Send fit check</button>
+      <p class="small" style="margin:14px 0 0">Goes to one person, not a CRM. Reply within one working day. If it is a fit, you get the €490 link and the 48-hour clock starts when the material lands.</p>
+    </form>
+
+    <p class="small" style="margin-top:22px">Prefer email? Write to <a href="mailto:cr.zlatea+inferencekit@gmail.com?subject=InferenceKit%20review%20%E2%80%94%20fit%20check">cr.zlatea+inferencekit@gmail.com</a>. Already decided? <a href="buy.html?plan=review">Pay €490</a> and the intake comes back by email.</p>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap small">
+    <a href="index.html">Home</a> · <a href="service.html">Review</a> · <a href="sample-report.html">Sample report</a> · <a href="terms.html">Terms</a> · <a href="refunds.html">Refunds</a> · <a href="privacy.html">Privacy</a>
+  </div>
+</footer>
+</body>
+</html>
