@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run transcript — InferenceKit on 2 × H100</title>
+<meta name="description" content="Full transcript of deploying the InferenceKit stack on 2 × H100, with the deviations from the Docker path stated plainly: budgets, TLS, p99 benchmark, restore and rollback drills.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap nav-in"><a class="brand" href="index.html">InferenceKit</a><span class="spacer"></span><a class="btn ghost sm" href="service.html">Back to review</a></div></header>
+<main class="section"><div class="wrap" style="max-width:900px">
+<span class="eyebrow">Run transcript · 2026-12-10</span>
+<h1 style="font-size:2.2rem">The kit, deployed on 2 × H100, start to finish</h1>
+<p class="small">This is the full log of a real deployment on a shared Slurm node: 2 × H100 80 GB, 64 cores, no root, no Docker. Below are the commands, the failures, the numbers, the caveats, and where this deviates from the shipped compose path. Started 21:30, finished 22:32.</p>
+
+<div class="notice" style="margin:22px 0">Read this before the marketing pages. It is the only part of the site where the seller can be checked. It also shows three things the kit does not yet do well on a shared host, listed at the end.</div>
+
+<h2>Host and constraints</h2>
+<table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Node</td><td><code>dgxh100-precis-wn03</code>, Slurm job 323115</td></tr>
+<tr><td>GPU</td><td>2 × NVIDIA H100 80 GB HBM3, both idle at start</td></tr>
+<tr><td>CPU / RAM</td><td>64 cores</td></tr>
+<tr><td>Privileges</td><td>no root, no sudo, no subuid ranges, unprivileged ports start at 1024</td></tr>
+<tr><td>Runtime available</td><td><code>apptainer 1.5.4</code>; no Docker daemon</td></tr>
+<tr><td>Home</td><td>NFS, and <code>/tmp</code> is wiped between <code>srun</code> steps</td></tr>
+</table>
+<p>First finding of the day: the kit's <code>compose.yaml</code> cannot run here as written. Podman is installed but fails on overlay because there are no subuid ranges. So the whole run uses <code>apptainer</code> with OCI images converted to SIF. That is a supported path for the images, but it is <strong>not</strong> the documented path, and nothing in the kit auto-detects it.</p>
+
+<h2>1 · Engine</h2>
+<p>The first model choice was <code>google/gemma-4-12B</code>, already in the node's HF cache (23 GB, so no download). It fails at tokenizer load: the current vLLM image ships neither <code>sentencepiece</code> nor <code>tiktoken</code>, so the slow tokenizer cannot be converted.</p>
+<pre><code>ValueError: Couldn't instantiate the backend tokenizer from one of:
+(1) a `tokenizers` library serialization file,
+(2) a slow tokenizer instance to convert or
+(3) an equivalent slow tokenizer class to instantiate and convert.
+You need to have sentencepiece or tiktoken installed</code></pre>
+<p>Switched to <code>Qwen/Qwen3-8B</code>, also cached, which has a fast tokenizer. Engine command actually used, tensor parallel 2, 16k context, 32 sequences:</p>
+<pre><code>vllm serve Qwen/Qwen3-8B --served-model-name qwen3-8b \
+  --host 127.0.0.1 --port 8001 --tensor-parallel-size 2 \
+  --max-model-len 16384 --max-num-seqs 32 --gpu-memory-utilization 0.90 \
+  --enable-prefix-caching</code></pre>
+<p><code>HF_HUB_OFFLINE=1</code> had to be dropped: the cache lookup still wanted to resolve a revision over the network. Time from launch to <code>/health</code> returning 200: about 3 minutes, mostly weight load. Both GPUs settled at 73,619 MiB used, 0 % utilisation at idle.</p>
+
+<h2>2 · Gateway, tenant key, budget</h2>
+<p>Postgres 16 and LiteLLM started from SIF images, LiteLLM pointed at <code>127.0.0.1:8001</code>. Two deviations were forced: <code>/run/postgresql</code> is read-only, so Postgres ran with <code>-k /tmp</code>, and the cluster had to be initialised before the role existed.</p>
+<p>A tenant key with a <strong>0.0004 USD</strong> daily cap was minted through <code>/key/generate</code>. Traffic through the gateway:</p>
+<pre><code>tenant key: sk-rpq-eR4vq...
+req1=200
+req2=200
+req3=200
+req4=422
+{"error":{"message":"Budget has been exceeded! Key=tenant-b (sk-...P38w)
+Current cost: 0.00044399999999999995, Max budget: 0.0004",
+"type":"budget_exceeded","code":"422"}}</code></pre>
+<p>Enforcement is real and lands on the fourth request, not eventually. <strong>Caveat:</strong> the price table for this model is hand-written in <code>litellm.config.yaml</code> (0.5 / 1.5 USD per million input / output tokens); the kit's <code>pick-config.py</code> does not know Qwen3 and its built-in table has no entry, so a buyer on a model the table lacks gets zero-cost spend and budgets never trip.</p>
+
+<h2>3 · TLS termination</h2>
+<p>Caddy 2.10.2 in front, everything else on loopback. No DNS record for this node, so no ACME; <code>tls internal</code> was tried first and the handshake failed with <code>TLS alert internal error</code> because Caddy could not install its root CA (it pipes to <code>tee</code> under <code>/usr/local/share/ca-certificates</code>, read-only here).</p>
+<p>Resolution: a 30-day P-256 self-signed certificate for <code>llm-demo.local</code> + <code>127.0.0.1</code>, mounted read-only, referenced explicitly:</p>
+<pre><code>:8443 {
+    tls /certs/site.crt /certs/site.key
+    handle /healthz { respond "ok" 200 }
+    handle { reverse_proxy 127.0.0.1:8081 }
+}</code></pre>
+<p>Port 8443 instead of 443 because of the unprivileged port floor. Clients need <code>SSL_CERT_FILE</code> pointing at the cert; that is in the transcript, not in the kit's client docs.</p>
+
+<h2>4 · Benchmark, through TLS and the gateway</h2>
+<p>48 prompts, 512 input / 128 output tokens, rate 4 req/s, concurrency 8, random dataset, run with <code>vllm bench serve</code> over HTTPS through Caddy and LiteLLM:</p>
+<pre><code>completed 48   failed 0   duration 12.63 s
+request throughput        3.80 req/s
+total token throughput    2462.61 tok/s
+mean TTFT                 49.44 ms      p99 TTFT   89.16 ms
+mean TPOT                  4.56 ms      p99 ITL    11.29 ms</code></pre>
+<p>Note what the bench does <em>not</em> cover: 512-token prompts, 8-way concurrency on two H100s is a light load, and the p99s are over 48 samples. It is a working baseline, not a capacity plan. The numbers are also earned by hardware the buyer will not have.</p>
+
+<h2>5 · Backup and restore</h2>
+<p>Dump of the LiteLLM database, config and <code>.env</code> copied alongside, then restored into a fresh <code>litellm_restore</code> database:</p>
+<pre><code>-rw------- 1017191 backup/litellm-20261210T203005Z.sql
+[3] restore into fresh db
+[4] verify restored rows
+ tenant-a  |     0.0004
+ tenant-b  |     0.0004
+ bench     |          2</code></pre>
+<p>All three keys and their budgets survive the round trip. The kit's <code>backup.sh</code> targets restic to S3; here the drill used <code>pg_dump</code> to local disk because no bucket credentials were configured on the node. Same restore logic, one hop shorter.</p>
+
+<h2>6 · Rollback</h2>
+<p>The pinned engine artifact was hashed, the engine killed, and the pinned copy restarted:</p>
+<pre><code>sha256sum -c pinned/vllm.sif.sha256  ->  OK
+engine stopped; health=000
+wait 1..16 health=000
+wait 17 health=200</code></pre>
+<p>Then a real completion through the whole path, post-rollback:</p>
+<pre><code>POST https://127.0.0.1:8443/v1/chat/completions -> 200
+{"model":"qwen3-8b","system_fingerprint":"vllm-0.35.0-tp2-10475af5", ...}</code></pre>
+<p>57 seconds of unavailability, one reload, no data loss. The drill stops the engine rather than deploying a genuinely broken version, so it proves the recovery mechanism, not that a bad upgrade would be caught by a smoke test.</p>
+
+<h2>What this run says about the kit</h2>
+<table>
+<tr><th>#</th><th>Finding</th><th>Severity</th></tr>
+<tr><td>1</td><td><code>pick-config.py</code> model table has no Gemma 4, no Qwen3; unknown models get no price and budgets silently never trip</td><td>Critical</td></tr>
+<tr><td>2</td><td><code>compose.yaml</code>-only runtime; no documented apptainer/podman-rootless path, though both are common on shared clusters</td><td>High</td></tr>
+<tr><td>3</td><td><code>init.sh</code> requires <code>openssl</code> on the host and writes nothing on failure; unknown models fail late, at tokenizer load, after weights are read</td><td>High</td></tr>
+<tr><td>4</td><td>Caddy config hardcodes Docker DNS names and can't fall back to a mounted certificate when the CA store is read-only</td><td>Medium</td></tr>
+<tr><td>5</td><td>Bench script shells into a compose service, so it is unusable off Docker even though the engine is healthy</td><td>Medium</td></tr>
+<tr><td>6</td><td>Grafana was built but never started; dashboards are unverified in this transcript</td><td>Medium</td></tr>
+</table>
+
+<h2>Deviations from the documented path, in full</h2>
+<ol class="small">
+<li>apptainer + SIF instead of Docker Compose; the compose file was read, not run.</li>
+<li>Ports 8001 / 8081 / 8443 because 80, 443 and 8000 are unavailable to this user.</li>
+<li>Self-signed certificate instead of ACME, because the node has no DNS name.</li>
+<li><code>postgres -k /tmp</code>, because <code>/run/postgresql</code> is read-only.</li>
+<li>Local <code>pg_dump</code> instead of restic/S3.</li>
+<li>Bench uses a second key with a 2.00 USD budget; the 0.0004 capped key runs dry in three requests.</li>
+<li>Postgres data directory on NFS, not a Docker volume.</li>
+</ol>
+
+<h2>What is still unproven</h2>
+<p>No monitoring (Prometheus, Alertmanager, Grafana), no real domain and public ACME issuance, no multi-tenant concurrency at scale, and no long-soak. A buyer's host will differ in ways that matter. The next transcript covers monitoring and a 24-hour soak on the same node.</p>
+
+<div class="btn-row" style="margin:28px 0"><a class="btn primary" href="service.html">Have a stack reviewed</a><a class="btn ghost" href="https://github.com/snailphobia/inferencekit">Read the kit</a></div>
+<p class="small">Raw logs stay on the node for 30 days. The <a href="https://github.com/snailphobia/inferencekit/blob/main/research/run-2026-12-10/bench-48x512x128.json">benchmark JSON</a> and the <a href="https://github.com/snailphobia/inferencekit/blob/main/research/run-2026-12-10/transcript.md">plain-text transcript</a> are in the public repository.</p>
+</div></main>
+<footer class="footer"><div class="wrap"><p class="small">InferenceKit · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></p></div></footer>
+</body>
+</html>
