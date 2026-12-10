@@ -17,12 +17,30 @@
   if (wanted && (FALLBACK[wanted])) state.plan = wanted;
   if (wanted) document.querySelectorAll("[data-plan]").forEach(function (b) { b.classList.toggle("primary", b.dataset.plan === wanted); });
 
+  var CARD_OPTION = {
+    solo: "tvzMCY6LzIVNE7tExUEtJQ==",
+    team: "9FSPP_Xv9ZHQ8hRvTJYn9w=="
+  };
+
+  function cardHref() {
+    var base = IK.cardUrl;
+    if (!base) return "";
+    var opt = CARD_OPTION[state.plan];
+    return opt ? base + "?option=" + encodeURIComponent(opt) : base;
+  }
+
+  function syncCard() {
+    var a = document.querySelector("[data-card]");
+    if (a && IK.cardUrl) a.href = cardHref();
+  }
+
   function selectPlan(p) {
     state.plan = p;
     document.querySelectorAll("[data-plan]").forEach(function (b) {
       b.classList.toggle("primary", b.dataset.plan === p);
     });
     renderSummary();
+    syncCard();
     if (state.order) startOrder();
   }
 
@@ -221,7 +239,7 @@
   if (IK.cardUrl) {
     $("card-note").textContent = "Card payments are handled by the merchant of record, which issues the receipt.";
     var a = document.querySelector("[data-card]");
-    a.href = IK.cardUrl;
+    a.href = cardHref();
   }
 
   // restore
@@ -236,5 +254,6 @@
 
   selectPlan(state.plan);
   selectMethod(state.method);
+  syncCard();
   if (state.order && state.order.status === "pending") pollLoop();
 })();
