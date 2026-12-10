@@ -62,6 +62,7 @@
       "<div>" + p.note + "</div>" +
       (p.service ? "<div>Kit and licence included</div>" : "<div>Updates and support: 12 months</div>") +
       "<div style=\"color:var(--accent);margin-top:6px\">€" + price + "</div>";
+    syncCard();
     $("refund-note").innerHTML = (p.service
       ? "Refund in full if the report finds nothing actionable. "
       : "14-day refund. ") + "<a href=\"refunds.html\">Policy</a>.";
