@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InferenceKit — production self-hosted LLM stack</title>
-<meta name="description" content="Serve open models on your own GPUs without the weekend-hack gap: gateway keys and budgets, TLS, GPU alerts, encrypted backups, rollback and a runbook. One afternoon, not one quarter.">
+<title>Private LLM stack review — fixed scope, 48 hours | InferenceKit</title>
+<meta name="description" content="Fixed-scope review of your self-hosted LLM stack: VRAM/KV, latency, keys, recovery, unit cost. 48 hours, €490, report and diff. Kit €39 if you only want the files.">
 <link rel="canonical" href="https://inferencekit.is-a.dev/">
-<meta property="og:title" content="InferenceKit — production self-hosted LLM stack">
+<meta property="og:title" content="Private LLM stack review — fixed scope, 48 hours">
 <meta property="og:description" content="The missing 20% between docker run vllm and something you can put in front of a customer.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://inferencekit.is-a.dev/">
@@ -122,6 +122,25 @@ $ curl https://llm.acme.eu/v1/chat/completions \
           <h3>A runbook in someone's head</h3>
           <p>OOM, Xid 79, ACME failure, disk full: each has a ten-minute fix and a two-hour panic if the steps only exist in chat history.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:linear-gradient(180deg,rgba(201,245,109,.05),transparent)">
+    <div class="wrap grid g2" style="align-items:center">
+      <div>
+        <span class="eyebrow">If you want judgement, not files</span>
+        <h2>48 hours. €490. A report you can act on.</h2>
+        <p class="lead">Send configs and logs — no access needed. Get a severity-ranked review of VRAM/KV, latency, key exposure, recovery and cost per million tokens, plus a reviewed diff. Refund if nothing is actionable.</p>
+        <div class="btn-row"><a class="btn primary" href="service.html">See the review scope</a><a class="btn ghost" href="sample-report.html">Read a sample</a></div>
+      </div>
+      <div class="panel mono small">
+        <div>1 · memory + context &nbsp;<span class="verdict bad">CRITICAL</span></div>
+        <div>2 · throughput + p95 latency</div>
+        <div>3 · keys, TLS, exposure</div>
+        <div>4 · restore + rollback</div>
+        <div>5 · cost per 1M tokens</div>
+        <p class="small" style="margin:12px 0 0">Sample finding: “128k context at 0.98 VRAM — OOM at 12 users; fix in 2h.”</p>
       </div>
     </div>
   </section>
