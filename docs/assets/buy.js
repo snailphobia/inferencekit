@@ -31,7 +31,19 @@
 
   function syncCard() {
     var a = document.querySelector("[data-card]");
-    if (a && IK.cardUrl) a.href = cardHref();
+    if (!a) return;
+    if (plan().service) {
+      a.href = "mailto:" + IK.contact + "?subject=" + encodeURIComponent("InferenceKit service — invoice") +
+        "&body=" + encodeURIComponent("Service: " + plan().label + "\nHost / GPU:\nWhat hurts:\n");
+      a.textContent = "Ask for an invoice";
+    } else if (IK.cardUrl) {
+      a.href = cardHref();
+      a.textContent = "Pay by card";
+    }
+    var note = $("card-note");
+    if (note) note.textContent = plan().service
+      ? "The fixed-scope services are invoiced by email: one message, bank transfer or crypto, and the clock starts when the material lands. The kit is included."
+      : "Card, PayPal and Apple Pay are handled by Gumroad, who also issue the receipt and the VAT invoice. Crypto is below if you prefer it.";
   }
 
   function selectPlan(p) {
@@ -237,11 +249,7 @@
   });
   $("check").addEventListener("click", check);
 
-  if (IK.cardUrl) {
-    $("card-note").textContent = "Card payments are handled by the merchant of record, which issues the receipt.";
-    var a = document.querySelector("[data-card]");
-    a.href = cardHref();
-  }
+
 
   // restore
   try {
