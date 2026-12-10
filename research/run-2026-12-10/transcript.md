@@ -2,7 +2,7 @@
 
 Public page: https://snailphobia.github.io/inferencekit/run-2026-12-10.html
 
-Node `dgxh100-precis-wn03` (Slurm job 323115), 2 × H100 80 GB HBM3, 64 cores, no root,
+Shared Slurm node, 2 × H100 80 GB HBM3, 64 cores, no root,
 no sudo, no subuid ranges, unprivileged ports start at 1024, home on NFS, `/tmp` wiped
 between `srun` steps. `apptainer` 1.5.4 available, no Docker daemon.
 
