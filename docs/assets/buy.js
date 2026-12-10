@@ -47,7 +47,7 @@
         return out;
       })
       .catch(function () {
-        return { usdt: 1.08, btc: 90000, at: Date.now(), fallback: true };
+        return { usdt: 0.92, btc: 90000, at: Date.now(), fallback: true };
       });
   }
 
@@ -62,10 +62,10 @@
       };
       if (state.method === "tron") {
         o.address = IK.tron;
-        o.amount = (price * r.usdt * 1.015 + Math.random()).toFixed(3);
+        o.amount = (price / r.usdt * 1.015 + Math.random() * 0.9).toFixed(3);
       } else {
         o.address = IK.btc;
-        o.sats = Math.ceil(price * r.btc * 1e8 * 1.015) + Math.floor(Math.random() * 9000);
+        o.sats = Math.ceil(price / r.btc * 1e8 * 1.015) + Math.floor(Math.random() * 9000);
         o.amount = (o.sats / 1e8).toFixed(8);
       }
       state.order = o;
