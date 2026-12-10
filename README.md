@@ -1,5 +1,7 @@
 # InferenceKit
 
+![InferenceKit](docs/assets/cover.png)
+
 **Private LLM inference, production-grade, in an afternoon.**
 
 The paid kit: <https://inferencekit.dev>
