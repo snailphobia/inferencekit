@@ -35,7 +35,7 @@
 (2) a slow tokenizer instance to convert or
 (3) an equivalent slow tokenizer class to instantiate and convert.
 You need to have sentencepiece or tiktoken installed</code></pre>
-<p>Switched to <code>Qwen/Qwen3-8B</code>, also cached, which has a fast tokenizer. Engine command actually used, tensor parallel 2, 16k context, 32 sequences:</p>
+<p>Switched to <code>Qwen/Qwen3-8B</code>, also cached, which has a fast tokenizer. <code>pick-config.py</code> knows Qwen3; Gemma 4 was not in its table and could only be sized with <code>--model custom</code> plus flags, which is fixed in 1.0.1.</p> Engine command actually used, tensor parallel 2, 16k context, 32 sequences:</p>
 <pre><code>vllm serve Qwen/Qwen3-8B --served-model-name qwen3-8b \
   --host 127.0.0.1 --port 8001 --tensor-parallel-size 2 \
   --max-model-len 16384 --max-num-seqs 32 --gpu-memory-utilization 0.90 \
@@ -53,7 +53,7 @@ req4=422
 {"error":{"message":"Budget has been exceeded! Key=tenant-b (sk-...P38w)
 Current cost: 0.00044399999999999995, Max budget: 0.0004",
 "type":"budget_exceeded","code":"422"}}</code></pre>
-<p>Enforcement is real and lands on the fourth request, not eventually. <strong>Caveat:</strong> the price table for this model is hand-written in <code>litellm.config.yaml</code> (0.5 / 1.5 USD per million input / output tokens); the kit's <code>pick-config.py</code> does not know Qwen3 and its built-in table has no entry, so a buyer on a model the table lacks gets zero-cost spend and budgets never trip.</p>
+<p>Enforcement is real and lands on the fourth request, not eventually. <strong>But this only worked because the prices were typed into <code>litellm.config.yaml</code> by hand</strong> (0.5 / 1.5 USD per million input / output tokens). The shipped template set none, and a model without prices costs 0 in LiteLLM, so a budgeted key never trips. Fixed in 1.0.1: <code>init.sh</code> renders the prices, and refuses to run without <code>openssl</code>.</p>
 
 <h2>3 · TLS termination</h2>
 <p>Caddy 2.10.2 in front, everything else on loopback. No DNS record for this node, so no ACME; <code>tls internal</code> was tried first and the handshake failed with <code>TLS alert internal error</code> because Caddy could not install its root CA (it pipes to <code>tee</code> under <code>/usr/local/share/ca-certificates</code>, read-only here).</p>
@@ -98,7 +98,7 @@ wait 17 health=200</code></pre>
 <h2>What this run says about the kit</h2>
 <table>
 <tr><th>#</th><th>Finding</th><th>Severity</th></tr>
-<tr><td>1</td><td><code>pick-config.py</code> model table has no Gemma 4, no Qwen3; unknown models get no price and budgets silently never trip</td><td>Critical</td></tr>
+<tr><td>1</td><td>The gateway template sets no price per token, so every request costs 0 and a budgeted key never trips. Found by hitting it: the 0.0004 cap only worked after the prices were typed in by hand. Fixed in 1.0.1.</td><td>Critical</td></tr>
 <tr><td>2</td><td><code>compose.yaml</code>-only runtime; no documented apptainer/podman-rootless path, though both are common on shared clusters</td><td>High</td></tr>
 <tr><td>3</td><td><code>init.sh</code> requires <code>openssl</code> on the host and writes nothing on failure; unknown models fail late, at tokenizer load, after weights are read</td><td>High</td></tr>
 <tr><td>4</td><td>Caddy config hardcodes Docker DNS names and can't fall back to a mounted certificate when the CA store is read-only</td><td>Medium</td></tr>

@@ -35,8 +35,10 @@ Current cost: 0.00044399999999999995, Max budget: 0.0004",
 "type":"budget_exceeded","code":"422"}}
 ```
 
-Prices for Qwen3-8B are hand-written (0.5 / 1.5 USD per M input / output tokens);
-`pick-config.py` has no entry for the model.
+Prices for Qwen3-8B are hand-written (0.5 / 1.5 USD per M input / output tokens).
+The shipped template sets none, and LiteLLM charges 0 without them, so budgets are inert.
+Fixed in 1.0.1 (init.sh renders prices, fails without openssl; pick-config accepts
+`--params` for unknown models).
 
 ## TLS
 
